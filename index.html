@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tanoor Al Jazeera — HR System | نظام الموارد البشرية</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/recharts@2.15.4/dist/recharts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --brand-navy:#185FA5;--brand-navy-dark:#0C447C;--brand-blue-bg:#E6F1FB;
+  --brand-gold:#C8A24B;--brand-gold-dark:#A8862F;--brand-gold-bg:#F4ECD3;
+  --brand-green:#3B6D11;--brand-green-bg:#EAF3DE;--brand-amber:#854F0B;--brand-amber-bg:#FAEEDA;
+  --brand-red:#A32D2D;--brand-red-bg:#FCEBEB;--brand-gray:#5F5E5A;--brand-gray-bg:#F1EFE8;
+  --bg:#FAFAF7;--card:#ffffff;--border:#e5e7eb;--text:#111827;--muted:#6b7280;--muted-bg:#f5f6f8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text)}
+.badge-blue{background:var(--brand-blue-bg);color:var(--brand-navy-dark)}
+.badge-green{background:var(--brand-green-bg);color:var(--brand-green)}
+.badge-amber{background:var(--brand-amber-bg);color:var(--brand-amber)}
+.badge-red{background:var(--brand-red-bg);color:var(--brand-red)}
+.badge-gray{background:var(--brand-gray-bg);color:var(--brand-gray)}
+.badge-gold{background:var(--brand-gold-bg);color:var(--brand-gold-dark)}
+.bar-green{background:#639922}.bar-amber{background:#EF9F27}.bar-red{background:#E24B4A}
+.tanoor-scroll::-webkit-scrollbar{width:8px;height:8px}
+.tanoor-scroll::-webkit-scrollbar-track{background:transparent}
+.tanoor-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px}
+.gold-rule{height:3px;background:linear-gradient(90deg,var(--brand-gold) 0%,var(--brand-gold-dark) 70%,transparent 100%)}
+input,select,textarea{font-family:'Tajawal',sans-serif}
+input:focus,select:focus{outline:none;border-color:var(--brand-navy)!important}
+input.err{border-color:#A32D2D!important;background:#FFF8F8}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes marquee-scroll{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-50%,0,0)}}
+.dir-rtl{direction:rtl}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useMemo,useRef,createContext,useContext}=React;
+const {PieChart,Pie,Cell,BarChart,Bar,XAxis,YAxis,Tooltip,ResponsiveContainer}=Recharts;
+
+/* ══════════════ I18N ══════════════ */
+const T={
+  en:{company:'Company',employees:'Employees',attendance:'Attendance',leave:'Leave Tracker',payroll:'Payroll',documents:'Documents',recruitment:'Recruitment',kpi:'KPI Tracker',
+    companyProfile:'Company Profile',employeeList:'Employee List',attendanceLog:'Attendance Log',leaveTracker:'Leave Tracker',payrollSheet:'Payroll Sheet',docExpiry:'Document Expiry',recruitmentTracker:'Recruitment Tracker',kpiTracker:'KPI Tracker',
+    addEmployee:'Add Employee',addLeave:'Add Leave',import:'Import',export:'Export',save:'Save',saveChanges:'Save Changes',cancel:'Cancel',back:'Back to Employees',edit:'Edit',delete:'Delete',editEmployee:'Edit Employee',deleteEmployee:'Delete Employee',
+    addAttendance:'Add Attendance',addCandidate:'Add Candidate',addKpi:'Add KPI',print:'Print',
+    search:'Search name, ID, Iqama...',allDepts:'All Departments',allStatus:'All Status',allVisa:'All Visa',active:'Active',inactive:'Inactive',
+    totalEmp:'Total Employees',departments:'Departments',docAlerts:'Doc Alerts',
+    id:'ID',name:'Name',nationality:'Nationality',iqamaNo:'Iqama No',jobTitle:'Job Title',dept:'Dept',joined:'Joined',basicSar:'Basic SAR',status:'Status',
+    date:'Date',employee:'Employee',inTime:'In',outTime:'Out',hours:'Hrs',ot:'OT',remarks:'Remarks',type:'Type',start:'Start',end:'End',days:'Days',balance:'Balance',
+    basic:'Basic',allowances:'Allowances',deductions:'Deductions',net:'Net Salary',totalPayroll:'Total Payroll',totalOT:'Total OT',
+    position:'Position',candidate:'Candidate',mobile:'Mobile',interview:'Interview',joining:'Expected Joining',achievement:'Achievement',target:'Target',actual:'Actual',
+    profilePhoto:'Profile Photo',iqamaPhoto:'Iqama Photo',passportPhoto:'Passport Photo',clickUpload:'Click to upload',photos:'Photos',basicInfo:'Basic Info',documentInfo:'Document Info',employment:'Employment',
+    fullName:'Full Name',arabicName:'Arabic Name',dob:'Date of Birth',gender:'Gender',marital:'Marital Status',emgContact:'Emergency Contact',address:'Address',
+    iqamaExpiry:'Iqama Expiry',passportExpiry:'Passport Expiry',insurance:'Med. Insurance',drivingLic:'Driving License',sponsor:'Sponsor',iban:'Bank IBAN',companyVisa:'Company Visa',
+    contractStart:'Contract Start',contractEnd:'Contract End',vacBalance:'Vacation Balance (days)',male:'Male',female:'Female',single:'Single',married:'Married',divorced:'Divorced',
+    expired:'Expired',daysleft:'d left',personalInfo:'Personal Information',salaryBreakdown:'Salary Breakdown',leaveHistory:'Leave History',kpiPerformance:'KPI Performance',netSalary:'Net Salary',systemCredentials:'System Credentials',
+    coName:'Tanoor Al Jazeera for Industrial Factory',coLabel:'Company Name',crLabel:'CR Number',unLabel:'Unified Number',actLabel:'Activity',crVal:'4030322585',unVal:'7012635988',actVal:'Bread & Bread Products — Automated Bakeries',
+    errRequired:'This field is required',errIqama:'Iqama must be exactly 10 digits',errIban:'Saudi IBAN must start with SA and be 24 characters',errMobile:'Mobile must be 10 digits starting with 05',errEmail:'Invalid email address',errDateOrder:'Contract End must be after Contract Start',errDobFuture:'Date of birth cannot be in the future',errDupId:'Employee ID already exists',errBasic:'Basic salary must be at least 100',
+    validationFailed:'Please fix the errors below before saving:',empSaved:'Employee saved successfully!',empUpdated:'Employee updated successfully!',empDeleted:'Employee deleted successfully',credSaved:'Credentials saved',leaveSaved:'Leave request saved successfully!',leaveDeleted:'Leave record deleted successfully',noEmployees:'No employees found',imported:'Employees imported successfully!',
+    selectEmployee:'Select Employee',leaveType:'Leave Type',leaveStatus:'Status',annual:'Annual',sick:'Sick',emergency:'Emergency',approved:'Approved',pending:'Pending',rejected:'Rejected',
+    downloadTemplate:'Download Template',importDrag:'Drag & drop a CSV/Excel file here, or click to browse',importSupported:'Supported: .csv, .xlsx, .xls',importPreview:'Preview',importConfirm:'Import',importProcessing:'Importing...',importNoFile:'Please select a file',importNoData:'No valid employee rows found in the file',
+    announcements:'Announcements',welcomeBack:'Welcome back',signIn:'Sign In',username:'Username',password:'Password',rememberMe:'Remember me',forgotPassword:'Forgot password?',sent:'Sent ✓',sending:'Sending...',
+    signOut:'Sign out',hrAdmin:'HR Administrator',hrManager:'HR Manager'
+  },
+  ar:{company:'الشركة',employees:'الموظفون',attendance:'الحضور',leave:'الإجازات',payroll:'الرواتب',documents:'الوثائق',recruitment:'التوظيف',kpi:'مؤشرات الأداء',
+    companyProfile:'ملف الشركة',employeeList:'قائمة الموظفين',attendanceLog:'سجل الحضور',leaveTracker:'متابعة الإجازات',payrollSheet:'كشف الرواتب',docExpiry:'انتهاء الوثائق',recruitmentTracker:'التوظيف',kpiTracker:'مؤشرات الأداء',
+    addEmployee:'إضافة موظف',addLeave:'إضافة إجازة',import:'استيراد',export:'تصدير',save:'حفظ',saveChanges:'حفظ التعديلات',cancel:'إلغاء',back:'العودة للموظفين',edit:'تعديل',delete:'حذف',editEmployee:'تعديل الموظف',deleteEmployee:'حذف الموظف',
+    addAttendance:'إضافة حضور',addCandidate:'إضافة مرشح',addKpi:'إضافة مؤشر',print:'طباعة',
+    search:'ابحث بالاسم أو الرقم أو الإقامة...',allDepts:'جميع الأقسام',allStatus:'جميع الحالات',allVisa:'كل الفيز',active:'نشط',inactive:'غير نشط',
+    totalEmp:'إجمالي الموظفين',departments:'الأقسام',docAlerts:'تنبيهات الوثائق',
+    id:'الرقم',name:'الاسم',nationality:'الجنسية',iqamaNo:'رقم الإقامة',jobTitle:'المسمى الوظيفي',dept:'القسم',joined:'تاريخ الالتحاق',basicSar:'الراتب الأساسي',status:'الحالة',
+    date:'التاريخ',employee:'الموظف',inTime:'الدخول',outTime:'الخروج',hours:'ساعات',ot:'إضافي',remarks:'ملاحظات',type:'النوع',start:'البداية',end:'النهاية',days:'الأيام',balance:'الرصيد',
+    basic:'الأساسي',allowances:'البدلات',deductions:'الاستقطاعات',net:'صافي الراتب',totalPayroll:'إجمالي الرواتب',totalOT:'إجمالي الإضافي',
+    position:'الوظيفة',candidate:'المرشح',mobile:'الجوال',interview:'تاريخ المقابلة',joining:'تاريخ الالتحاق المتوقع',achievement:'الإنجاز',target:'الهدف',actual:'الفعلي',
+    profilePhoto:'صورة الموظف',iqamaPhoto:'صورة الإقامة',passportPhoto:'صورة الجواز',clickUpload:'انقر للرفع',photos:'الصور',basicInfo:'المعلومات الأساسية',documentInfo:'معلومات الوثائق',employment:'التوظيف',
+    fullName:'الاسم الكامل',arabicName:'الاسم بالعربي',dob:'تاريخ الميلاد',gender:'الجنس',marital:'الحالة الاجتماعية',emgContact:'جهة اتصال الطوارئ',address:'العنوان',
+    iqamaExpiry:'انتهاء الإقامة',passportExpiry:'انتهاء الجواز',insurance:'التأمين الطبي',drivingLic:'رخصة القيادة',sponsor:'الكفيل',iban:'رقم الآيبان',companyVisa:'فيزا الشركة',
+    contractStart:'بداية العقد',contractEnd:'نهاية العقد',vacBalance:'رصيد الإجازة (أيام)',male:'ذكر',female:'أنثى',single:'أعزب',married:'متزوج',divorced:'مطلق',
+    expired:'منتهية',daysleft:'يوم متبقي',personalInfo:'المعلومات الشخصية',salaryBreakdown:'تفاصيل الراتب',leaveHistory:'سجل الإجازات',kpiPerformance:'مؤشر الأداء',netSalary:'صافي الراتب',systemCredentials:'بيانات الأنظمة',
+    coName:'تنور الجزيرة للمصانع الصناعية',coLabel:'اسم الشركة',crLabel:'رقم السجل التجاري',unLabel:'الرقم الموحد',actLabel:'النشاط الصناعي',crVal:'4030322585',unVal:'7012635988',actVal:'تصنيع الخبز ومنتجاته بالمخابز الآلية',
+    errRequired:'هذا الحقل مطلوب',errIqama:'رقم الإقامة يجب أن يكون 10 أرقام بالضبط',errIban:'الآيبان السعودي يبدأ بـ SA ويتكون من 24 حرفاً',errMobile:'رقم الجوال 10 أرقام يبدأ بـ 05',errEmail:'بريد إلكتروني غير صالح',errDateOrder:'تاريخ نهاية العقد يجب أن يكون بعد تاريخ البداية',errDobFuture:'تاريخ الميلاد لا يمكن أن يكون في المستقبل',errDupId:'رقم الموظف موجود مسبقاً',errBasic:'الراتب الأساسي يجب أن يكون 100 على الأقل',
+    validationFailed:'يرجى تصحيح الأخطاء التالية قبل الحفظ:',empSaved:'تم حفظ الموظف بنجاح!',empUpdated:'تم تحديث بيانات الموظف بنجاح!',empDeleted:'تم حذف الموظف بنجاح',credSaved:'تم حفظ بيانات الأنظمة',leaveSaved:'تم حفظ طلب الإجازة بنجاح!',leaveDeleted:'تم حذف سجل الإجازة بنجاح',noEmployees:'لا يوجد موظفون',imported:'تم استيراد الموظفين بنجاح!',
+    selectEmployee:'اختر الموظف',leaveType:'نوع الإجازة',leaveStatus:'الحالة',annual:'سنوية',sick:'مرضية',emergency:'طارئة',approved:'موافق عليها',pending:'قيد الانتظار',rejected:'مرفوضة',
+    downloadTemplate:'تنزيل القالب',importDrag:'اسحب وأفلت ملف CSV/Excel هنا، أو انقر للتصفح',importSupported:'الأنواع المدعومة: .csv, .xlsx, .xls',importPreview:'معاينة',importConfirm:'استيراد',importProcessing:'جارٍ الاستيراد...',importNoFile:'يرجى اختيار ملف',importNoData:'لا توجد صفوف موظفين صالحة في الملف',
+    announcements:'تنبيهات',welcomeBack:'مرحباً بعودتك',signIn:'تسجيل الدخول',username:'اسم المستخدم',password:'كلمة المرور',rememberMe:'تذكّرني',forgotPassword:'نسيت كلمة المرور؟',sent:'تم الإرسال ✓',sending:'جارٍ الإرسال...',
+    signOut:'تسجيل الخروج',hrAdmin:'مدير الموارد البشرية',hrManager:'مدير الموارد البشرية'
+  }
+};
+const t=(k)=>T[lang][k]||T.en[k]||k;
+let lang='en';
+
+/* ══════════════ DATA STORE (localStorage) ══════════════ */
+const DB_KEY='tanoor_hr_db_v1';
+const AUTH_KEY='tanoor_hr_auth';
+const LANG_KEY='tanoor_hr_lang';
+const DEPTS_AR={Production:'الإنتاج',Quality:'الجودة',Admin:'الإدارة',Logistics:'اللوجستيات'};
+
+function loadDB(){
+  try{const raw=localStorage.getItem(DB_KEY);if(raw)return JSON.parse(raw);}catch{}
+  return null;
+}
+function saveDB(db){try{localStorage.setItem(DB_KEY,JSON.stringify(db));}catch{}}
+
+let DB=loadDB()||{
+  employees:[
+    {id:'EMP001',name:'Mohammed Al-Harbi',nameAr:'محمد الحربي',nat:'Saudi',natAr:'سعودي',iqama:'2400123456',passport:'A12345678',title:'Production Supervisor',titleAr:'مشرف الإنتاج',dept:'Production',joined:'2021-03-15',basic:4500,allow:1200,mobile:'0501234567',status:'Active',email:'m.alharbi@tanoor.sa',dob:'1990-05-10',gender:'Male',marital:'Married',emergency:'0512345678',address:'Jeddah, Al Rawdah',iban:'SA0380000000608010167519',companyVisa:'Yes',contractStart:'2021-03-15',contractEnd:'2026-03-14',sponsor:'Tanoor Al Jazeera',vacBalance:14,photo:null,iqamaPhoto:null,passportPhoto:null,credentials:{absherId:'AB-2400123456',absherPass:'••••••••',modonId:'MOD-EMP001',modonPass:'••••••••',qiwaId:'QIWA-EMP001',qiwaPass:'••••••••',mudadId:'MUD-3456',mudadPass:'••••••••'}},
+    {id:'EMP002',name:'Rajesh Kumar',nameAr:'راجيش كومار',nat:'Indian',natAr:'هندي',iqama:'2310987654',passport:'P9876543',title:'Bakery Technician',titleAr:'فني مخبز',dept:'Production',joined:'2020-07-01',basic:2800,allow:700,mobile:'0551234567',status:'Active',email:'r.kumar@tanoor.sa',dob:'1988-11-22',gender:'Male',marital:'Married',emergency:'0561234567',address:'Jeddah, Al Aziziyah',iban:'SA4420000001234567891234',companyVisa:'No',contractStart:'2020-07-01',contractEnd:'2025-06-30',sponsor:'Tanoor Al Jazeera',vacBalance:7,photo:null,iqamaPhoto:null,passportPhoto:null,credentials:{absherId:'AB-2310987654',absherPass:'••••••••',modonId:'MOD-EMP002',modonPass:'••••••••',qiwaId:'QIWA-EMP002',qiwaPass:'••••••••',mudadId:'MUD-7654',mudadPass:'••••••••'}},
+    {id:'EMP003',name:'Ali Hassan',nameAr:'علي حسن',nat:'Egyptian',natAr:'مصري',iqama:'2450654321',passport:'E2345678',title:'Quality Inspector',titleAr:'مفتش جودة',dept:'Quality',joined:'2022-01-10',basic:3200,allow:900,mobile:'0561234567',status:'Active',email:'a.hassan@tanoor.sa',dob:'1992-03-15',gender:'Male',marital:'Single',emergency:'0571234567',address:'Jeddah, Al Hamra',iban:'SA7220000002345678901234',companyVisa:'Yes',contractStart:'2022-01-10',contractEnd:'2027-01-09',sponsor:'Tanoor Al Jazeera',vacBalance:21,photo:null,iqamaPhoto:null,passportPhoto:null,credentials:{absherId:'AB-2450654321',absherPass:'••••••••',modonId:'MOD-EMP003',modonPass:'••••••••',qiwaId:'QIWA-EMP003',qiwaPass:'••••••••',mudadId:'MUD-4321',mudadPass:'••••••••'}},
+    {id:'EMP004',name:'Fatima Al-Zahrani',nameAr:'فاطمة الزهراني',nat:'Saudi',natAr:'سعودية',iqama:'2440998877',passport:'S7788990',title:'HR Coordinator',titleAr:'منسقة الموارد البشرية',dept:'Admin',joined:'2023-02-01',basic:4000,allow:1000,mobile:'0533987654',status:'Active',email:'f.zahrani@tanoor.sa',dob:'1995-08-19',gender:'Female',marital:'Single',emergency:'0544987654',address:'Jeddah, Al Shati',iban:'SA1180000000608010167520',companyVisa:'Yes',contractStart:'2023-02-01',contractEnd:'2028-01-31',sponsor:'Tanoor Al Jazeera',vacBalance:18,photo:null,iqamaPhoto:null,passportPhoto:null,credentials:{absherId:'AB-2440998877',absherPass:'••••••••',modonId:'MOD-EMP004',modonPass:'••••••••',qiwaId:'QIWA-EMP004',qiwaPass:'••••••••',mudadId:'MUD-8877',mudadPass:'••••••••'}},
+    {id:'EMP005',name:'Suresh Patel',nameAr:'سوريش باتيل',nat:'Indian',natAr:'هندي',iqama:'2320123456',passport:'M5566778',title:'Logistics Driver',titleAr:'سائق لوجستيات',dept:'Logistics',joined:'2019-09-12',basic:2400,allow:600,mobile:'0509876543',status:'Inactive',email:'s.patel@tanoor.sa',dob:'1985-04-03',gender:'Male',marital:'Married',emergency:'0509870000',address:'Jeddah, Al Sharafiyah',iban:'SA5520000001234567891235',companyVisa:'No',contractStart:'2019-09-12',contractEnd:'2025-09-11',sponsor:'Tanoor Al Jazeera',vacBalance:4,photo:null,iqamaPhoto:null,passportPhoto:null,credentials:{absherId:'AB-2320123456',absherPass:'••••••••',modonId:'MOD-EMP005',modonPass:'••••••••',qiwaId:'QIWA-EMP005',qiwaPass:'••••••••',mudadId:'MUD-3456',mudadPass:'••••••••'}},
+  ],
+  attendance:[
+    {id:'a1',date:'2025-06-01',employeeId:'EMP001',inTime:'07:58',outTime:'16:05',hours:8.1,ot:0.1,remarks:'Present',remarksAr:'حاضر'},
+    {id:'a2',date:'2025-06-01',employeeId:'EMP002',inTime:'08:02',outTime:'17:30',hours:9.5,ot:1.5,remarks:'Overtime',remarksAr:'ساعات إضافية'},
+    {id:'a3',date:'2025-06-01',employeeId:'EMP003',inTime:'',outTime:'',hours:0,ot:0,remarks:'Absent',remarksAr:'غائب'},
+    {id:'a4',date:'2025-06-01',employeeId:'EMP004',inTime:'08:00',outTime:'16:00',hours:8,ot:0,remarks:'Present',remarksAr:'حاضر'},
+    {id:'a5',date:'2025-06-02',employeeId:'EMP001',inTime:'08:00',outTime:'16:00',hours:8,ot:0,remarks:'Present',remarksAr:'حاضر'},
+    {id:'a6',date:'2025-06-02',employeeId:'EMP002',inTime:'07:55',outTime:'16:30',hours:8.5,ot:0.5,remarks:'Present',remarksAr:'حاضر'},
+  ],
+  leaves:[
+    {id:'l1',employeeId:'EMP001',type:'Annual',typeAr:'سنوية',start:'2025-06-10',end:'2025-06-20',days:10,balance:11,status:'Approved',statusAr:'موافق عليها'},
+    {id:'l2',employeeId:'EMP002',type:'Sick',typeAr:'مرضية',start:'2025-05-20',end:'2025-05-22',days:3,balance:7,status:'Approved',statusAr:'موافق عليها'},
+    {id:'l3',employeeId:'EMP003',type:'Annual',typeAr:'سنوية',start:'2025-07-01',end:'2025-07-15',days:14,balance:7,status:'Pending',statusAr:'قيد الانتظار'},
+    {id:'l4',employeeId:'EMP004',type:'Emergency',typeAr:'طارئة',start:'2025-06-05',end:'2025-06-06',days:2,balance:16,status:'Approved',statusAr:'موافق عليها'},
+  ],
+  payroll:[
+    {id:'p1',employeeId:'EMP001',month:'June 2025',monthAr:'يونيو 2025',basic:4500,allow:1200,ot:180,deduct:200,net:5680},
+    {id:'p2',employeeId:'EMP002',month:'June 2025',monthAr:'يونيو 2025',basic:2800,allow:700,ot:420,deduct:100,net:3820},
+    {id:'p3',employeeId:'EMP003',month:'June 2025',monthAr:'يونيو 2025',basic:3200,allow:900,ot:0,deduct:150,net:3950},
+    {id:'p4',employeeId:'EMP004',month:'June 2025',monthAr:'يونيو 2025',basic:4000,allow:1000,ot:90,deduct:120,net:4970},
+  ],
+  documents:[
+    {id:'d1',employeeId:'EMP001',iqamaExp:'2025-08-15',passExp:'2026-03-20',insExp:'2025-09-01',dlExp:'2026-12-31',remarks:'',remarksAr:''},
+    {id:'d2',employeeId:'EMP002',iqamaExp:'2025-06-30',passExp:'2027-01-10',insExp:'2025-07-15',dlExp:'N/A',remarks:'Iqama expiring soon',remarksAr:'الإقامة تنتهي قريباً'},
+    {id:'d3',employeeId:'EMP003',iqamaExp:'2026-02-28',passExp:'2025-05-01',insExp:'2025-12-31',dlExp:'N/A',remarks:'Passport EXPIRED',remarksAr:'الجواز منتهي الصلاحية'},
+    {id:'d4',employeeId:'EMP004',iqamaExp:'2027-01-31',passExp:'2028-02-01',insExp:'2026-02-01',dlExp:'N/A',remarks:'',remarksAr:''},
+  ],
+  recruitment:[
+    {id:'r1',position:'Machine Operator',positionAr:'مشغل آلات',candidate:'Ahmed Malik',mobile:'0571234567',interview:'2025-06-10',status:'Shortlisted',statusAr:'مختار',joining:'2025-07-01'},
+    {id:'r2',position:'Driver',positionAr:'سائق',candidate:'Sami Al-Dossari',mobile:'0581234567',interview:'2025-06-08',status:'Interviewed',statusAr:'تمت المقابلة',joining:'2025-06-20'},
+    {id:'r3',position:'Quality Analyst',positionAr:'محلل جودة',candidate:'Noura Al-Ghamdi',mobile:'0598765432',interview:'2025-06-15',status:'Hired',statusAr:'تم التوظيف',joining:'2025-07-05'},
+  ],
+  kpi:[
+    {id:'k1',employeeId:'EMP001',dept:'Production',deptAr:'الإنتاج',kpi:'Output Rate',kpiAr:'معدل الإنتاج',target:500,actual:480,pct:96},
+    {id:'k2',employeeId:'EMP002',dept:'Production',deptAr:'الإنتاج',kpi:'Machine Uptime',kpiAr:'وقت تشغيل الآلة',target:95,actual:91,pct:96},
+    {id:'k3',employeeId:'EMP003',dept:'Quality',deptAr:'الجودة',kpi:'Defect Rate',kpiAr:'معدل العيوب',target:2,actual:3.2,pct:62},
+    {id:'k4',employeeId:'EMP004',dept:'Admin',deptAr:'الإدارة',kpi:'Onboarding Speed',kpiAr:'سرعة التوظيف',target:30,actual:25,pct:83},
+  ]
+};
+saveDB(DB);
+
+/* ══════════════ HELPERS ══════════════ */
+const initials=(n)=>(n||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const empName=(e)=>lang==='ar'?(e.nameAr||e.name):e.name;
+const empDept=(e)=>lang==='ar'?(e.deptAr||e.dept):e.dept;
+const empTitle=(e)=>lang==='ar'?(e.titleAr||e.title):e.title;
+const empNat=(e)=>lang==='ar'?(e.natAr||e.nat):e.nat;
+const fmtSar=(n)=>n.toLocaleString('en-US');
+const IQAMA_RE=/^\d{10}$/;const MOBILE_RE=/^05\d{8}$/;const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function isValidIban(v){return/^SA\d{22}$/.test((v||'').replace(/\s/g,'').toUpperCase());}
+function normalizeIban(v){return(v||'').replace(/\s/g,'').toUpperCase();}
+function docSt(d,labels){if(!d||d==='N/A')return{label:labels.na,cls:'badge-gray'};const diff=Math.round((new Date(d)-new Date())/864e5);if(diff<0)return{label:labels.expired,cls:'badge-red'};if(diff<60)return{label:diff+' '+labels.daysleft,cls:'badge-amber'};return{label:d,cls:'badge-green'};}
+
+function Avatar({emp,size=32}){
+  const fs=Math.round(size*.38);
+  if(emp&&emp.photo)return React.createElement('img',{src:emp.photo,alt:emp.name,style:{width:size,height:size},className:'rounded-full object-cover border border-gray-300 flex-shrink-0'});
+  return React.createElement('div',{style:{width:size,height:size,fontSize:fs},className:'rounded-full badge-blue flex items-center justify-center font-bold flex-shrink-0 border border-gray-300'},emp?initials(emp.name):'?');
+}
+function Badge({tone='gray',children}){
+  const cls=`badge-${tone}`;
+  return React.createElement('span',{className:`${cls} inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium`},children);
+}
+function toast(msg,isErr){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.style.background=isErr?'#A32D2D':'#1a1a1a';el.classList.add('show');
+  clearTimeout(window._toastT);window._toastT=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+/* ══════════════ APP STATE ══════════════ */
+function App(){
+  const [authed,setAuthed]=useState(false);
+  const [page,setPage]=useState('company');
+  const [empView,setEmpView]=useState('card');
+  const [selEmp,setSelEmp]=useState(null);
+  const [formOpen,setFormOpen]=useState(false);
+  const [editingId,setEditingId]=useState(null);
+  const [confirmDel,setConfirmDel]=useState(null);
+  const [leaveFormOpen,setLeaveFormOpen]=useState(false);
+  const [attFormOpen,setAttFormOpen]=useState(false);
+  const [recFormOpen,setRecFormOpen]=useState(false);
+  const [kpiFormOpen,setKpiFormOpen]=useState(false);
+  const [tick,setTick]=useState(0);
+  const forceUpdate=()=>setTick(t=>t+1);
+
+  useEffect(()=>{
+    lang=localStorage.getItem(LANG_KEY)||'en';
+    document.documentElement.lang=lang;
+    document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+    try{const a=localStorage.getItem(AUTH_KEY);if(a)setAuthed(true);}catch{}
+  },[]);
+
+  useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';},[lang,tick]);
+  const setLang=(l)=>{lang=l;localStorage.setItem(LANG_KEY,l);forceUpdate();};
+  const toggleLang=()=>setLang(lang==='en'?'ar':'en');
+
+  if(!authed)return React.createElement(LoginPage,{setAuthed,setLang,toggleLang,forceUpdate});
+
+  return React.createElement('div',{className:'min-h-screen flex flex-col',style:{background:'var(--bg)'}},
+    React.createElement('div',{className:'flex flex-1 overflow-hidden'},
+      React.createElement(Sidebar,{page,setPage,lang,setLang,toggleLang,setAuthed,DB,forceUpdate}),
+      React.createElement('div',{className:'flex-1 flex flex-col min-w-0'},
+        React.createElement(Topbar,{page,lang,setFormOpen,setLeaveFormOpen,setAttFormOpen,setRecFormOpen,setKpiFormOpen,forceUpdate}),
+        React.createElement('main',{className:'flex-1 overflow-y-auto p-3.5 tanoor-scroll'},
+          page==='company'&&React.createElement(CompanyPage,{DB,lang,forceUpdate}),
+          page==='employees'&&(selEmp?React.createElement(EmployeeDetail,{emp:selEmp,DB,setSelEmp,setFormOpen,setEditingId,setConfirmDel,lang,forceUpdate}):React.createElement(EmployeesPage,{DB,empView,setEmpView,setSelEmp,setConfirmDel,lang,forceUpdate})),
+          page==='attendance'&&React.createElement(AttendancePage,{DB,setSelEmp,lang}),
+          page==='leave'&&React.createElement(LeavePage,{DB,setSelEmp,setLeaveFormOpen,lang,forceUpdate}),
+          page==='payroll'&&React.createElement(PayrollPage,{DB,setSelEmp,lang}),
+          page==='documents'&&React.createElement(DocumentsPage,{DB,setSelEmp,lang}),
+          page==='recruitment'&&React.createElement(RecruitmentPage,{DB,lang}),
+          page==='kpi'&&React.createElement(KpiPage,{DB,setSelEmp,lang}),
+        )
+      )
+    ),
+    React.createElement('div',{className:'gold-rule flex-shrink-0'}),
+    React.createElement('footer',{className:'text-white text-[11px] py-2 px-4 flex items-center justify-between mt-auto',style:{background:'var(--brand-navy)'}},
+      React.createElement('span',{className:'flex items-center gap-1.5'},React.createElement('span',{className:'inline-block w-1.5 h-1.5 rounded-full',style:{background:'var(--brand-gold)'}}),lang==='ar'?'تنور الجزيرة — نظام الموارد البشرية':'Tanoor Al Jazeera — HR System'),
+      React.createElement('span',{className:'text-white/70 hidden sm:inline'},lang==='ar'?'متوافق مع الأنظمة السعودية':'Saudi-compliant · Absher · MODON · Qiwa · Mudad')
+    ),
+    formOpen&&React.createElement(EmployeeFormModal,{editingId,DB,lang,setFormOpen,setEditingId,forceUpdate}),
+    leaveFormOpen&&React.createElement(LeaveFormModal,{DB,lang,setLeaveFormOpen,forceUpdate}),
+    attFormOpen&&React.createElement(AttendanceFormModal,{DB,lang,setAttFormOpen,forceUpdate}),
+    recFormOpen&&React.createElement(RecruitmentFormModal,{DB,lang,setRecFormOpen,forceUpdate}),
+    kpiFormOpen&&React.createElement(KpiFormModal,{DB,lang,setKpiFormOpen,forceUpdate}),
+    confirmDel&&React.createElement(ConfirmDialog,{id:confirmDel,DB,lang,setConfirmDel,setSelEmp,forceUpdate}),
+  );
+}
+
+/* ══════════════ LOGIN ══════════════ */
+function LoginPage({setAuthed,setLang,toggleLang,forceUpdate}){
+  const [username,setUsername]=useState('');
+  const [password,setPassword]=useState('');
+  const [showPass,setShowPass]=useState(false);
+  const [error,setError]=useState('');
+  const [loading,setLoading]=useState(false);
+  const [shake,setShake]=useState(false);
+  const [resetSent,setResetSent]=useState(false);
+  const ar=lang==='ar';
+
+  const submit=(e)=>{
+    e.preventDefault();setError('');
+    if(!username.trim()||!password.trim()){setError(ar?'يرجى إدخال اسم المستخدم وكلمة المرور':'Please enter username and password');setShake(true);setTimeout(()=>setShake(false),500);return;}
+    setLoading(true);
+    setTimeout(()=>{
+      if(username.trim().toLowerCase()==='admin'&&password==='admin123'||username.trim().toLowerCase()==='manager'&&password==='manager123'){
+        localStorage.setItem(AUTH_KEY,JSON.stringify({username}));
+        setAuthed(true);
+      }else{setError(ar?'اسم المستخدم أو كلمة المرور غير صحيحة':'Invalid username or password');setShake(true);setTimeout(()=>setShake(false),500);}
+      setLoading(false);
+    },450);
+  };
+
+  return React.createElement('div',{className:'min-h-screen flex',style:{background:'#FAFAF7'}},
+    /* Left navy panel */
+    React.createElement('div',{className:'hidden lg:flex lg:w-[46%] xl:w-[42%] text-white flex-col relative overflow-hidden',style:{background:'linear-gradient(135deg,#185FA5,#14528F,#0C447C)'}},
+      React.createElement('div',{className:'absolute top-0 inset-x-0',style:{height:4,background:'linear-gradient(90deg,#C8A24B 0%,#A8862F 70%,transparent)'}}),
+      React.createElement('div',{className:'relative z-10 flex-1 flex flex-col justify-between p-10 xl:p-14'},
+        React.createElement('div',null,
+          React.createElement('div',{className:'flex items-center gap-2.5 mb-1'},
+            React.createElement('div',{className:'size-9 rounded-lg border flex items-center justify-center backdrop-blur-sm',style:{background:'rgba(255,255,255,0.1)',borderColor:'rgba(200,162,75,0.4)'}},React.createElement('span',{style:{fontSize:18}},'🏭')),
+            React.createElement('div',null,
+              React.createElement('div',{className:'text-lg font-bold'},ar?'تنور الجزيرة':'Tanoor Al Jazeera'),
+              React.createElement('div',{className:'text-[11px] text-white/60'},ar?'للمصانع الصناعية':'Industrial Factory')
+            )
+          ),
+          React.createElement('span',{className:'badge-gold inline-flex items-center gap-1.5 mt-3 text-[10px] px-2.5 py-1 rounded-full font-medium'},ar?'نظام الموارد البشرية':'HR Management System')
+        ),
+        React.createElement('div',{className:'py-8'},
+          React.createElement('h1',{className:'text-3xl xl:text-4xl font-bold leading-tight mb-3'},ar?'إدارة موارد بشرية متكاملة':'Complete HR Management,',React.createElement('br'),React.createElement('span',{style:{color:'#C8A24B'}},ar?'متوافقة مع الأنظمة السعودية':'Saudi-Compliant')),
+          React.createElement('p',{className:'text-sm text-white/70 leading-relaxed max-w-md'},ar?'نظام موحد لإدارة الموظفين والحضور والرواتب والوثائق والتوظيف ومؤشرات الأداء — متصل بمنصات أبشر ومُدون وقوى ومُدد.':'A unified platform for employees, attendance, payroll, documents, recruitment and KPIs — integrated with Absher, MODON, Qiwa and Mudad.')
+        ),
+        React.createElement('div',{className:'grid grid-cols-2 gap-2.5 max-w-md'},
+          [{k:ar?'إدارة الموظفين':'Employee Management',n:'01'},{k:ar?'الرواتب والحضور':'Payroll & Attendance',n:'02'},{k:ar?'انتهاء الوثائق':'Document Expiry',n:'03'},{k:ar?'مؤشرات الأداء':'KPI Tracking',n:'04'}].map(f=>
+            React.createElement('div',{key:f.n,className:'flex items-center gap-2 rounded-lg px-3 py-2.5 backdrop-blur-sm',style:{background:'rgba(255,255,255,0.05)',border:'1px solid rgba(255,255,255,0.1)'}},
+              React.createElement('span',{style:{color:'#C8A24B',fontSize:11,fontFamily:'monospace',fontWeight:'bold'}},f.n),
+              React.createElement('span',{className:'text-xs text-white/85'},f.k)
+            )
+          )
+        ),
+        React.createElement('div',{className:'flex items-center justify-between pt-4 text-[10px] text-white/50'},
+          React.createElement('span',null,'© 2025 Tanoor Al Jazeera'),
+          React.createElement('span',{className:'flex items-center gap-1.5'},React.createElement('span',{className:'size-1.5 rounded-full',style:{background:'#C8A24B'}}),ar?'متوافق مع الأنظمة السعودية':'Saudi-compliant')
+        )
+      )
+    ),
+    /* Right form */
+    React.createElement('div',{className:'flex-1 flex flex-col'},
+      React.createElement('div',{className:'flex items-center justify-end p-4'},
+        React.createElement('button',{onClick:toggleLang,className:'px-3 py-1.5 text-[11px] font-medium rounded-md border border-gray-300 bg-white hover:bg-gray-50 cursor-pointer'},ar?'English':'عربي')
+      ),
+      React.createElement('div',{className:'flex-1 flex items-center justify-center px-6 pb-10'},
+        React.createElement('div',{className:'w-full max-w-sm'},
+          React.createElement('div',{className:'mb-6 rounded-full gold-rule'}),
+          React.createElement('h2',{className:'text-2xl font-bold mb-1'},ar?'مرحباً بعودتك':'Welcome back'),
+          React.createElement('p',{className:'text-sm text-gray-500 mb-6'},ar?'سجّل الدخول للوصول إلى لوحة الموارد البشرية':'Sign in to access the HR dashboard'),
+          error&&React.createElement('div',{className:'flex items-center gap-2 rounded-md border px-3 py-2.5 mb-4 text-[12px]',style:{borderColor:'#F09595',background:'#FCEBEB',color:'#A32D2D',animation:shake?'shake 0.4s':''}},React.createElement('span',null,'⚠'),React.createElement('span',null,error)),
+          React.createElement('form',{onSubmit:submit,className:'space-y-4'},
+            React.createElement('div',null,
+              React.createElement('label',{className:'text-xs font-medium text-gray-500 block mb-1'},ar?'اسم المستخدم':'Username'),
+              React.createElement('input',{value:username,onChange:e=>setUsername(e.target.value),placeholder:ar?'أدخل اسم المستخدم':'Enter username',autoFocus:true,className:'w-full h-10 text-sm px-3 border border-gray-300 rounded-md bg-white'})
+            ),
+            React.createElement('div',null,
+              React.createElement('label',{className:'text-xs font-medium text-gray-500 block mb-1'},ar?'كلمة المرور':'Password'),
+              React.createElement('div',{className:'relative'},
+                React.createElement('input',{type:showPass?'text':'password',value:password,onChange:e=>setPassword(e.target.value),placeholder:ar?'أدخل كلمة المرور':'Enter password',className:'w-full h-10 text-sm px-3 pr-10 border border-gray-300 rounded-md bg-white'}),
+                React.createElement('button',{type:'button',onClick:()=>setShowPass(s=>!s),className:'absolute top-1/2 -translate-y-1/2 right-3 text-gray-400 cursor-pointer'},showPass?'🙈':'👁')
+              )
+            ),
+            React.createElement('div',{className:'flex items-center justify-between'},
+              React.createElement('label',{className:'flex items-center gap-2 text-xs text-gray-500 cursor-pointer'},
+                React.createElement('input',{type:'checkbox',defaultChecked:true,className:'cursor-pointer'}),ar?'تذكّرني':'Remember me'
+              ),
+              React.createElement('button',{type:'button',onClick:()=>{setResetSent(true);},className:'text-xs font-medium cursor-pointer',style:{color:'#185FA5'}},resetSent?(ar?'تم الإرسال ✓':'Sent ✓'):(ar?'نسيت كلمة المرور؟':'Forgot password?'))
+            ),
+            resetSent&&React.createElement('div',{className:'flex items-center gap-2 rounded-md border px-3 py-2.5 text-[12px]',style:{borderColor:'#9DC95E',background:'#EAF3DE',color:'#3B6D11'}},'✓ ',ar?'تم إرسال رابط إعادة التعيين إلى fadinkp123@gmail.com':'Reset link sent to fadinkp123@gmail.com'),
+            React.createElement('button',{type:'submit',disabled:loading,className:'w-full h-10 text-sm font-medium text-white rounded-md cursor-pointer disabled:opacity-60',style:{background:'#185FA5'}},loading?(ar?'جارٍ الدخول...':'Signing in...'):(ar?'تسجيل الدخول':'Sign In'))
+          ),
+          React.createElement('div',{className:'mt-6 flex items-start gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3'},
+            React.createElement('span',{style:{color:'#185FA5',fontSize:14}},'✉'),
+            React.createElement('p',{className:'text-[11px] text-gray-500 leading-relaxed'},ar?'للحصول على حساب أو استعادة كلمة المرور، تواصل مع مسؤول النظام على ': 'For an account or to recover your password, contact the system administrator at ',React.createElement('span',{style:{color:'#185FA5',fontFamily:'monospace',fontWeight:500}},'fadinkp123@gmail.com'))
+          ),
+          React.createElement('div',{className:'mt-4 text-[10px] text-gray-400 text-center'},ar?'مدير: admin / admin123':'Demo: admin / admin123')
+        )
+      )
+    )
+  );
+}
+
+/* ══════════════ SIDEBAR ══════════════ */
+function Sidebar({page,setPage,lang,setLang,toggleLang,setAuthed,DB,forceUpdate}){
+  const nav=[{p:'company',i:'🏢',k:'company'},{p:'employees',i:'👥',k:'employees'},{p:'attendance',i:'✅',k:'attendance'},{p:'leave',i:'🏖',k:'leave'},{p:'payroll',i:'💰',k:'payroll'},{p:'documents',i:'📄',k:'documents'},{p:'recruitment',i:'🔍',k:'recruitment'},{p:'kpi',i:'📊',k:'kpi'}];
+  const now=Date.now();let alertCount=0;
+  DB.documents.forEach(d=>{[d.iqamaExp,d.passExp,d.insExp,d.dlExp].forEach(exp=>{if(exp&&exp!=='N/A'&&((new Date(exp)-now)/864e5)<60)alertCount++;});});
+
+  return React.createElement('aside',{className:'w-[210px] flex-shrink-0 bg-white border-r border-gray-200 flex flex-col'},
+    React.createElement('div',{className:'px-3 py-3 border-b border-gray-200'},
+      React.createElement('div',{className:'text-[13px] font-bold flex items-center gap-1.5',style:{color:'#185FA5'}},
+        React.createElement('span',{className:'inline-block w-1.5 h-1.5 rounded-full',style:{background:'#C8A24B'}}),lang==='ar'?'تنور الجزيرة':'Tanoor Al Jazeera'
+      ),
+      React.createElement('div',{className:'text-[10px] text-gray-500'},lang==='ar'?'مصنع صناعي':'Industrial Factory'),
+      React.createElement('span',{className:'badge-gold inline-block mt-1 text-[9px] px-2 py-0.5 rounded-full font-medium'},lang==='ar'?'نظام الموارد البشرية':'HR System')
+    ),
+    React.createElement('div',{className:'mx-3 my-2 flex gap-2'},
+      React.createElement('button',{onClick:toggleLang,className:'flex-1 flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-medium rounded-md border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 cursor-pointer'},lang==='ar'?'English':'عربي'),
+      React.createElement('button',{onClick:()=>setPage('documents'),className:'relative flex items-center justify-center w-[30px] h-[30px] rounded-md border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 cursor-pointer flex-shrink-0',title:alertCount+' alerts'},'🔔',alertCount>0&&React.createElement('span',{className:'absolute -top-1 -right-1 w-4 h-4 rounded-full text-white text-[8px] font-bold flex items-center justify-center',style:{background:'#A32D2D'}},alertCount>9?'9+':alertCount))
+    ),
+    React.createElement('nav',{className:'flex-1 overflow-y-auto py-1.5 tanoor-scroll'},
+      nav.map(item=>React.createElement('button',{key:item.p,onClick:()=>setPage(item.p),className:`w-full flex items-center gap-2 px-3 py-2 text-xs cursor-pointer border-l-2 ${page===item.p?'badge-blue font-medium':'text-gray-500 border-transparent hover:bg-gray-50'}`,style:page===item.p?{borderLeftWidth:3,borderLeftColor:'#C8A24B'}:{}},React.createElement('span',{style:{fontSize:14}},item.i),React.createElement('span',{className:'flex-1 text-start'},t(item.k))))
+    ),
+    React.createElement('div',{className:'border-t border-gray-200 p-2.5'},
+      React.createElement('div',{className:'flex items-center gap-2 rounded-md bg-gray-50 px-2 py-1.5 mb-2'},
+        React.createElement('div',{className:'w-7 h-7 rounded-full badge-blue flex items-center justify-center text-[10px] font-bold flex-shrink-0'},'HA'),
+        React.createElement('div',{className:'min-w-0 flex-1'},
+          React.createElement('div',{className:'text-[11px] font-medium truncate'},t('hrAdmin')),
+          React.createElement('div',{className:'text-[9px] text-gray-500 truncate'},'HR Admin')
+        )
+      ),
+      React.createElement('button',{onClick:()=>{localStorage.removeItem(AUTH_KEY);setAuthed(false);},className:'w-full flex items-center justify-center gap-1.5 rounded-md border border-gray-200 bg-white hover:bg-red-50 hover:text-red-700 text-[11px] text-gray-500 py-1.5 cursor-pointer'},'🚪 ',lang==='ar'?'تسجيل الخروج':'Sign out'),
+      React.createElement('div',{className:'text-center text-[9px] text-gray-400 mt-2'},'© 2025 Tanoor Al Jazeera')
+    )
+  );
+}
+
+/* ══════════════ TOPBAR ══════════════ */
+function Topbar({page,lang,setFormOpen,setLeaveFormOpen,setAttFormOpen,setRecFormOpen,setKpiFormOpen,forceUpdate}){
+  const titles={company:'companyProfile',employees:'employeeList',attendance:'attendanceLog',leave:'leaveTracker',payroll:'payrollSheet',documents:'docExpiry',recruitment:'recruitmentTracker',kpi:'kpiTracker'};
+  const showAdd=page==='employees',showAddLeave=page==='leave',showAddAtt=page==='attendance',showAddRec=page==='recruitment',showAddKpi=page==='kpi';
+  const showExport=page==='employees',showPrint=page==='payroll'||page==='company';
+
+  const handleExport=()=>{
+    const wb=XLSX.utils.book_new();const date=new Date().toISOString().slice(0,10);
+    const eh=['ID','Full Name','Arabic Name','Nationality','Iqama No','Job Title','Department','Joined','Basic SAR','Allowances SAR','Mobile','Status','Email','IBAN','Company Visa','Sponsor','Vac Balance'];
+    const er=DB.employees.map(e=>[e.id,e.name,e.nameAr||'',e.nat,e.iqama,e.title,e.dept,e.joined,e.basic,e.allow,e.mobile,e.status,e.email||'',e.iban||'',e.companyVisa||'',e.sponsor||'',e.vacBalance||0]);
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([eh,...er]),'Employees');
+    const ph=['Month','ID','Name','Basic','Allowances','OT','Deductions','Net'];
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([ph,...DB.payroll.map(p=>[p.month,p.employeeId,DB.employees.find(e=>e.id===p.employeeId)?.name||'',p.basic,p.allow,p.ot,p.deduct,p.net])]),'Payroll');
+    const ah=['Date','ID','Name','In','Out','Hours','OT','Remarks'];
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([ah,...DB.attendance.map(a=>[a.date,a.employeeId,DB.employees.find(e=>e.id===a.employeeId)?.name||'',a.inTime||'',a.outTime||'',a.hours,a.ot,a.remarks])]),'Attendance');
+    XLSX.writeFile(wb,`tanoor_hr_${date}.xlsx`);
+    toast(lang==='ar'?'تم تصدير ملف Excel ✓':'Excel file exported ✓');
+  };
+
+  return React.createElement(React.Fragment,null,
+    React.createElement('header',{className:'h-12 bg-white border-b border-gray-200 flex items-center px-3 gap-2 flex-shrink-0'},
+      React.createElement('h1',{className:'flex-1 text-sm font-bold truncate'},t(titles[page])),
+      showPrint&&React.createElement('button',{onClick:()=>window.print(),className:'h-8 px-3 text-[11px] rounded-md border border-gray-200 bg-white hover:bg-gray-50 cursor-pointer flex items-center gap-1.5'},'🖨 ',React.createElement('span',{className:'hidden sm:inline'},t('print'))),
+      showExport&&React.createElement('button',{onClick:handleExport,className:'h-8 px-3 text-[11px] rounded-md badge-green border border-[#9DC95E] cursor-pointer flex items-center gap-1.5'},'⬇ ',React.createElement('span',{className:'hidden sm:inline'},t('export'))),
+      showAddAtt&&React.createElement('button',{onClick:()=>setAttFormOpen(true),className:'h-8 px-3 text-[11px] text-white rounded-md cursor-pointer',style:{background:'#185FA5'}},'+ ',lang==='ar'?'إضافة حضور':'Add Attendance'),
+      showAddRec&&React.createElement('button',{onClick:()=>setRecFormOpen(true),className:'h-8 px-3 text-[11px] text-white rounded-md cursor-pointer',style:{background:'#185FA5'}},'+ ',lang==='ar'?'إضافة مرشح':'Add Candidate'),
+      showAddKpi&&React.createElement('button',{onClick:()=>setKpiFormOpen(true),className:'h-8 px-3 text-[11px] text-white rounded-md cursor-pointer',style:{background:'#185FA5'}},'+ ',lang==='ar'?'إضافة مؤشر':'Add KPI'),
+      showAddLeave&&React.createElement('button',{onClick:()=>setLeaveFormOpen(true),className:'h-8 px-3 text-[11px] text-white rounded-md cursor-pointer',style:{background:'#185FA5'}},'+ ',t('addLeave')),
+      showAdd&&React.createElement('button',{onClick:()=>setFormOpen(true),className:'h-8 px-3 text-[11px] text-white rounded-md cursor-pointer',style:{background:'#185FA5'}},'+ ',t('addEmployee')),
+    ),
+    React.createElement('div',{className:'gold-rule flex-shrink-0'})
+  );
+}
+
+/* ══════════════ COMPANY PAGE ══════════════ */
+function CompanyPage({DB,lang,forceUpdate}){
+  const emps=DB.employees;const docs=DB.documents;const payroll=DB.payroll;
+  const depts=new Set(emps.map(e=>e.dept)).size;const active=emps.filter(e=>e.status==='Active').length;
+  const now=Date.now();let docAlerts=0;
+  docs.forEach(d=>{[d.iqamaExp,d.passExp,d.insExp,d.dlExp].forEach(exp=>{if(exp&&exp!=='N/A'&&((new Date(exp)-now)/864e5)<60)docAlerts++;});});
+
+  const deptData=Array.from(new Set(emps.map(e=>e.dept))).map(d=>({name:lang==='ar'?DEPTS_AR[d]||d:d,value:emps.filter(e=>e.dept===d).length}));
+  const visaData=[{name:lang==='ar'?'فيزا شركة':'Company Visa',value:emps.filter(e=>(e.companyVisa||'Yes')==='Yes').length},{name:lang==='ar'?'فيزا خارجية':'External Visa',value:emps.filter(e=>e.companyVisa==='No').length}];
+  const payData=Array.from(new Set(emps.map(e=>e.dept))).map(d=>({name:lang==='ar'?DEPTS_AR[d]||d:d,sar:payroll.filter(p=>DB.employees.find(e=>e.id===p.employeeId)?.dept===d).reduce((s,p)=>s+p.net,0)}));
+  const COLORS=['#185FA5','#C8A24B','#3B6D11','#854F0B'];
+
+  return React.createElement('div',null,
+    /* Marquee */
+    React.createElement('div',{className:'mb-3 rounded-lg text-white overflow-hidden flex items-center gap-2 pr-3',style:{background:'#185FA5'}},
+      React.createElement('div',{className:'flex items-center gap-1.5 px-3 py-2 flex-shrink-0 self-stretch',style:{background:'#0C447C'}},
+        React.createElement('span',{style:{color:'#C8A24B',fontSize:14}},'⚠'),
+        React.createElement('span',{className:'text-[10px] font-bold uppercase tracking-wide whitespace-nowrap'},t('announcements'))
+      ),
+      React.createElement('div',{className:'flex-1 min-w-0 overflow-hidden'},
+        React.createElement('div',{className:'flex items-center will-change-transform py-2 text-[11px]',style:{whiteSpace:'nowrap',animation:'marquee-scroll 30s linear infinite'}},
+          React.createElement('div',{className:'flex items-center shrink-0',style:{whiteSpace:'nowrap',minWidth:'100%',justifyContent:'space-around'}},
+            lang==='ar'?'نظام الموارد البشرية متوافق مع أنظمة أبشر ومُدون وقوى ومُدد • تذكير: جددوا إقامات الموظفين قبل الانتهاء بـ ٦٠ يوماً • رواتب يونيو ٢٠٢٥ جاهزة للمراجعة • تنور الجزيرة للمصانع الصناعية — جدة':'HR System fully integrated with Absher, MODON, Qiwa & Mudad • Reminder: Renew Iqamas 60 days before expiry • June 2025 payroll ready for review • Tanoor Al Jazeera — Jeddah'
+          ),
+          React.createElement('div',{className:'flex items-center shrink-0',style:{whiteSpace:'nowrap',minWidth:'100%',justifyContent:'space-around'}},
+            lang==='ar'?'نظام الموارد البشرية متوافق مع أنظمة أبشر ومُدون وقوى ومُدد • تذكير: جددوا إقامات الموظفين قبل الانتهاء بـ ٦٠ يوماً • رواتب يونيو ٢٠٢٥ جاهزة للمراجعة • تنور الجزيرة للمصانع الصناعية — جدة':'HR System fully integrated with Absher, MODON, Qiwa & Mudad • Reminder: Renew Iqamas 60 days before expiry • June 2025 payroll ready for review • Tanoor Al Jazeera — Jeddah'
+          )
+        )
+      )
+    ),
+    /* Stat cards */
+    React.createElement('div',{className:'grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3'},
+      React.createElement('div',{className:'rounded-md bg-gray-100 px-4 py-3'},React.createElement('div',{className:'text-[11px] text-gray-500 mb-1'},t('totalEmp')),React.createElement('div',{className:'text-xl font-bold',style:{color:'#185FA5'}},emps.length)),
+      React.createElement('div',{className:'rounded-md bg-gray-100 px-4 py-3'},React.createElement('div',{className:'text-[11px] text-gray-500 mb-1'},t('active')),React.createElement('div',{className:'text-xl font-bold',style:{color:'#3B6D11'}},active)),
+      React.createElement('div',{className:'rounded-md bg-gray-100 px-4 py-3'},React.createElement('div',{className:'text-[11px] text-gray-500 mb-1'},t('departments')),React.createElement('div',{className:'text-xl font-bold',style:{color:'#854F0B'}},depts)),
+      React.createElement('div',{className:'rounded-md bg-gray-100 px-4 py-3'},React.createElement('div',{className:'text-[11px] text-gray-500 mb-1'},t('docAlerts')),React.createElement('div',{className:'text-xl font-bold',style:{color:'#A32D2D'}},docAlerts))
+    ),
+    /* Charts */
+    emps.length>0&&React.createElement('div',{className:'grid grid-cols-1 lg:grid-cols-3 gap-3 mb-3'},
+      React.createElement(Card,{title:lang==='ar'?'توزيع الأقسام':'Department Headcount'},
+        React.createElement(ResponsiveContainer,{width:'100%',height:180},
+          React.createElement(PieChart,null,
+            React.createElement(Pie,{data:deptData,dataKey:'value',nameKey:'name',cx:'50%',cy:'50%',outerRadius:60,label:({name,value})=>`${name}: ${value}`,labelLine:false,fontSize:9},
+              COLORS.map((c,i)=>React.createElement(Cell,{key:i,fill:c}))
+            ),
+            React.createElement(Tooltip,null)
+          )
+        )
+      ),
+      React.createElement(Card,{title:lang==='ar'?'توزيع الفيز':'Visa Distribution'},
+        React.createElement(ResponsiveContainer,{width:'100%',height:180},
+          React.createElement(PieChart,null,
+            React.createElement(Pie,{data:visaData,dataKey:'value',nameKey:'name',cx:'50%',cy:'50%',outerRadius:60,label:({name,value})=>`${name}: ${value}`,labelLine:false,fontSize:9},
+              React.createElement(Cell,{fill:'#C8A24B'}),
+              React.createElement(Cell,{fill:'#5F5E5A'})
+            ),
+            React.createElement(Tooltip,null)
+          )
+        )
+      ),
+      React.createElement(Card,{title:lang==='ar'?'الرواتب حسب القسم':'Payroll by Department'},
+        React.createElement(ResponsiveContainer,{width:'100%',height:180},
+          React.createElement(BarChart,{data:payData,margin:{top:5,right:5,bottom:5,left:0}},
+            React.createElement(XAxis,{dataKey:'name',tick:{fontSize:8},interval:0}),
+            React.createElement(YAxis,{tick:{fontSize:8}}),
+            React.createElement(Tooltip,{formatter:v=>`SAR ${v.toLocaleString()}`}),
+            React.createElement(Bar,{dataKey:'sar',fill:'#185FA5',radius:[4,4,0,0]})
+          )
+        )
+      )
+    ),
+    /* Company profile */
+    React.createElement(Card,{title:t('companyProfile')},
+      React.createElement('div',{className:'grid grid-cols-1 sm:grid-cols-2 gap-2'},
+        React.createElement(Field,{label:t('coLabel'),value:t('coName')}),
+        React.createElement(Field,{label:t('crLabel'),value:t('crVal'),mono:true}),
+        React.createElement(Field,{label:t('unLabel'),value:t('unVal'),mono:true}),
+        React.createElement(Field,{label:t('actLabel'),value:t('actVal')})
+      )
+    ),
+    /* Doc alerts */
+    docAlerts>0&&React.createElement(Card,{title:lang==='ar'?'تنبيهات الوثائق':'Document Alerts'},
+      React.createElement('ul',{className:'text-xs space-y-1.5'},
+        docs.map(d=>{
+          const emp=emps.find(e=>e.id===d.employeeId);const alerts=[];
+          [{k:'iqamaExp',l:t('iqamaExpiry')},{k:'passExp',l:t('passportExpiry')},{k:'insExp',l:t('insurance')},{k:'dlExp',l:t('drivingLic')}].forEach(({k,l})=>{
+            const v=d[k];if(!v||v==='N/A')return;const diff=(new Date(v)-now)/864e5;if(diff<60)alerts.push(`${l}: ${diff<0?t('expired'):Math.round(diff)+' '+t('daysleft')}`);
+          });
+          if(!alerts.length)return null;
+          return React.createElement('li',{key:d.id,className:'flex items-start gap-2'},
+            React.createElement('span',{className:'badge-amber text-[9px] px-2 py-0.5 rounded-full font-medium'},emp?.name||d.employeeId),
+            React.createElement('span',{className:'text-gray-500'},alerts.join(' · '))
+          );
+        })
+      )
+    )
+  );
+}
+
+function Card({title,children}){
+  return React.createElement('div',{className:'rounded-lg border border-gray-200 bg-white p-4 mb-3'},
+    title&&React.createElement('div',{className:'flex items-center gap-2 mb-2.5 text-sm font-medium'},
+      React.createElement('span',{className:'flex-1'},title)
+    ),
+    title&&React.createElement('div',{className:'-mt-1 mb-2.5 rounded-full',style:{height:2,background:'linear-gradient(90deg, var(--brand-gold), var(--brand-gold-dark) 50%, transparent)'}}),
+    children
+  );
+}
+function Field({label,value,mono}){
+  return React.createElement('div',{className:'rounded-md bg-gray-100 px-3 py-2'},
+    React.createElement('div',{className:'text-[10px] text-gray-500 mb-0.5'},label),
+    React.createElement('div',{className:`text-xs font-medium break-words ${mono?'font-mono':''}`},value)
+  );
+}
+
+/* ══════════════ EMPLOYEES PAGE ══════════════ */
+function EmployeesPage({DB,empView,setEmpView,setSelEmp,setConfirmDel,lang,forceUpdate}){
+  const [search,setSearch]=useState('');
+  const [dept,setDept]=useState('all');
+  const [status,setStatus]=useState('all');
+  const [visa,setVisa]=useState('all');
+
+  const emps=DB.employees;
+  const depts=Array.from(new Set(emps.map(e=>e.dept)));
+  const filtered=emps.filter(e=>{
+    const s=search.trim().toLowerCase();
+    const ms=!s||e.name.toLowerCase().includes(s)||e.id.toLowerCase().includes(s)||e.iqama.includes(s)||(e.nameAr||'').includes(s);
+    return ms&&(dept==='all'||e.dept===dept)&&(status==='all'||e.status===status)&&(visa==='all'||(e.companyVisa||'Yes')===visa);
+  }).sort((a,b)=>{const na=parseInt(a.id.replace(/\D/g,''))||0;const nb=parseInt(b.id.replace(/\D/g,''))||0;return na-nb;});
+
+  return React.createElement('div',null,
+    React.createElement('div',{className:'flex flex-wrap items-center gap-2 mb-3'},
+      React.createElement('input',{value:search,onChange:e=>setSearch(e.target.value),placeholder:t('search'),className:'flex-1 min-w-[160px] h-8 text-[11px] px-3 border border-gray-300 rounded-md bg-white'}),
+      React.createElement('select',{value:dept,onChange:e=>setDept(e.target.value),className:'h-8 text-[11px] px-2 border border-gray-300 rounded-md bg-white'},
+        React.createElement('option',{value:'all'},t('allDepts')),
+        depts.map(d=>React.createElement('option',{key:d,value:d},d))
+      ),
+      React.createElement('select',{value:status,onChange:e=>setStatus(e.target.value),className:'h-8 text-[11px] px-2 border border-gray-300 rounded-md bg-white'},
+        React.createElement('option',{value:'all'},t('allStatus')),
+        React.createElement('option',{value:'Active'},t('active')),
+        React.createElement('option',{value:'Inactive'},t('inactive'))
+      ),
+      React.createElement('select',{value:visa,onChange:e=>setVisa(e.target.value),className:'h-8 text-[11px] px-2 border border-gray-300 rounded-md bg-white'},
+        React.createElement('option',{value:'all'},t('allVisa')),
+        React.createElement('option',{value:'Yes'},lang==='ar'?'نعم — فيزا الشركة':'Yes — Company Visa'),
+        React.createElement('option',{value:'No'},lang==='ar'?'لا — فيزا خارجية':'No — External Visa')
+      ),
+      React.createElement('div',{className:'flex border border-gray-300 rounded-md overflow-hidden'},
+        React.createElement('button',{onClick:()=>setEmpView('card'),className:`px-2.5 py-1.5 text-[13px] ${empView==='card'?'badge-blue':'bg-white text-gray-500'}`},'⊞'),
+        React.createElement('button',{onClick:()=>setEmpView('table'),className:`px-2.5 py-1.5 text-[13px] ${empView==='table'?'badge-blue':'bg-white text-gray-500'}`},'☰')
+      )
+    ),
+    filtered.length===0?React.createElement(Card,null,React.createElement('div',{className:'text-center py-10 text-gray-500'},React.createElement('div',{className:'text-3xl mb-2'},'👥'),React.createElement('div',{className:'text-sm'},t('noEmployees')))):
+    empView==='card'?React.createElement('div',{className:'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5'},
+      filtered.map(e=>React.createElement('div',{key:e.id,onClick:()=>setSelEmp(e),className:'rounded-lg border border-gray-200 bg-white p-3.5 text-center cursor-pointer hover:border-[#185FA5] transition-colors'},
+        React.createElement('div',{className:'flex justify-center mb-2'},React.createElement(Avatar,{emp:e,size:60})),
+        React.createElement('div',{className:'text-xs font-bold mb-0.5'},empName(e)),
+        React.createElement('div',{className:'text-[10px] text-gray-500 mb-1.5'},empTitle(e)),
+        React.createElement(Badge,{tone:'blue'},empDept(e)),
+        React.createElement('div',{className:'mt-1 flex flex-wrap justify-center gap-1'},
+          React.createElement(Badge,{tone:e.status==='Active'?'green':'red'},lang==='ar'?(e.status==='Active'?'نشط':'غير نشط'):e.status),
+          React.createElement(Badge,{tone:(e.companyVisa||'Yes')==='Yes'?'gold':'gray'},lang==='ar'?(e.companyVisa==='No'?'فيزا خارجية':'فيزا شركة'):(e.companyVisa==='No'?'External':'Company'))
+        ),
+        React.createElement('div',{className:'text-[9px] text-gray-500 mt-1'},e.id),
+        React.createElement('button',{onClick:ev=>{ev.stopPropagation();setConfirmDel(e.id);},className:'mt-1.5 w-full badge-red border border-[#f5c2c2] rounded-md py-1 text-[10px] cursor-pointer'},'🗑 ',t('delete'))
+      ))
+    ):
+    React.createElement(Card,{className:'overflow-hidden p-0'},
+      React.createElement('div',{className:'overflow-x-auto tanoor-scroll'},
+        React.createElement('table',{className:'w-full text-[11px]'},
+          React.createElement('thead',null,React.createElement('tr',{className:'bg-gray-100 text-gray-500'},
+            ['ID','Name','Nationality','Iqama No','Job Title','Dept','Joined','Basic SAR','Status','Company Visa',''].map((h,i)=>React.createElement('th',{key:i,className:'text-start font-medium px-2 py-1.5 border-b border-gray-200 whitespace-nowrap'},h))
+          )),
+          React.createElement('tbody',null,filtered.map(e=>React.createElement('tr',{key:e.id,className:'hover:bg-gray-50'},
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:'gray'},e.id)),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement('button',{onClick:()=>setSelEmp(e),className:'flex items-center gap-1.5 hover:underline cursor-pointer'},React.createElement(Avatar,{emp:e,size:26}),React.createElement('span',{style:{color:'#185FA5',fontWeight:500}},empName(e)))),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},empNat(e)),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200 font-mono text-[10px]'},e.iqama),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},empTitle(e)),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:'blue'},empDept(e))),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200 text-[10px]'},e.joined),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},e.basic.toLocaleString()),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:e.status==='Active'?'green':'red'},lang==='ar'?(e.status==='Active'?'نشط':'غير نشط'):e.status)),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:(e.companyVisa||'Yes')==='Yes'?'gold':'gray'},lang==='ar'?(e.companyVisa==='No'?'فيزا خارجية':'فيزا شركة'):(e.companyVisa==='No'?'External':'Company'))),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200 text-center'},React.createElement('button',{onClick:()=>setConfirmDel(e.id),className:'p-1 rounded hover:bg-red-50 cursor-pointer',style:{color:'#A32D2D'}},'🗑'))
+          )))
+        )
+      )
+    )
+  );
+}
+
+/* ══════════════ EMPLOYEE DETAIL ══════════════ */
+function EmployeeDetail({emp,DB,setSelEmp,setFormOpen,setEditingId,setConfirmDel,lang,forceUpdate}){
+  const e=DB.employees.find(x=>x.id===emp.id);if(!e)return null;
+  const pay=DB.payroll.find(p=>p.employeeId===e.id)||{basic:e.basic,allow:e.allow,ot:0,deduct:0,net:e.basic+e.allow};
+  const doc=DB.documents.find(d=>d.employeeId===e.id)||{};
+  const lvs=DB.leaves.filter(l=>l.employeeId===e.id);
+  const kp=DB.kpi.find(k=>k.employeeId===e.id);
+  const labels={expired:t('expired'),daysleft:t('daysleft'),na:'N/A'};
+  const iq=docSt(doc.iqamaExp,labels),pp=docSt(doc.passExp,labels),ins=docSt(doc.insExp,labels),dl=docSt(doc.dlExp,labels);
+
+  return React.createElement('div',null,
+    React.createElement('div',{className:'flex items-center justify-between mb-2'},
+      React.createElement('button',{onClick:()=>setSelEmp(null),className:'inline-flex items-center gap-1.5 text-[11px] cursor-pointer',style:{color:'#185FA5'}},'← ',t('back')),
+      React.createElement('div',{className:'flex gap-2'},
+        React.createElement('button',{onClick:()=>{setEditingId(e.id);setFormOpen(true);},className:'badge-blue border border-[#B5D4F4] rounded-md px-3 py-1 text-[11px] cursor-pointer'},'✏ ',t('edit')),
+        React.createElement('button',{onClick:()=>setConfirmDel(e.id),className:'badge-red border border-[#f5c2c2] rounded-md px-3 py-1 text-[11px] cursor-pointer'},'🗑 ',t('deleteEmployee'))
+      )
+    ),
+    React.createElement('div',{className:'grid grid-cols-1 md:grid-cols-[175px_1fr] gap-3 mb-3'},
+      React.createElement(Card,null,
+        React.createElement('div',{className:'text-center'},
+          React.createElement('div',{className:'flex justify-center mb-2'},React.createElement(Avatar,{emp:e,size:80})),
+          React.createElement('div',{className:'text-xs font-bold'},empName(e)),
+          e.nameAr&&React.createElement('div',{className:'text-[9px] text-gray-500 mt-0.5'},e.nameAr),
+          React.createElement('div',{className:'mt-1.5 flex flex-wrap justify-center gap-1'},React.createElement(Badge,{tone:'blue'},empTitle(e)),React.createElement(Badge,{tone:e.status==='Active'?'green':'red'},lang==='ar'?(e.status==='Active'?'نشط':'غير نشط'):e.status)),
+          React.createElement('div',{className:'h-px bg-gray-200 my-2'}),
+          React.createElement('div',{className:'text-[10px] text-gray-500 flex flex-col gap-1.5 text-start'},
+            React.createElement('div',null,'🆔 ',e.id),
+            React.createElement('div',null,'🏢 ',empDept(e)),
+            React.createElement('div',null,'📱 ',e.mobile||'—'),
+            React.createElement('div',null,'🏖 ',lang==='ar'?'رصيد الإجازة:':'Vac: ',React.createElement('strong',null,e.vacBalance||0))
+          )
+        )
+      ),
+      React.createElement('div',null,
+        React.createElement(Card,{title:t('personalInfo')},
+          React.createElement('div',{className:'grid grid-cols-2 gap-2'},
+            React.createElement(Field,{label:t('dob'),value:e.dob||'—'}),
+            React.createElement(Field,{label:t('gender'),value:e.gender?(lang==='ar'?(e.gender==='Male'?'ذكر':'أنثى'):e.gender):'—'}),
+            React.createElement(Field,{label:t('marital'),value:e.marital?(lang==='ar'?(e.marital==='Married'?'متزوج':e.marital==='Single'?'أعزب':'مطلق'):e.marital):'—'}),
+            React.createElement(Field,{label:t('nationality'),value:empNat(e)}),
+            React.createElement(Field,{label:t('emgContact'),value:e.emergency||'—'}),
+            React.createElement(Field,{label:t('address'),value:e.address||'—'}),
+            React.createElement(Field,{label:t('iqamaNo'),value:e.iqama,mono:true}),
+            React.createElement(Field,{label:t('sponsor'),value:e.sponsor||'—'}),
+            React.createElement(Field,{label:t('iban'),value:e.iban||'—',mono:true}),
+            React.createElement(Field,{label:t('companyVisa'),value:e.companyVisa==='No'?(lang==='ar'?'لا — فيزا خارجية':'No — External Visa'):(lang==='ar'?'نعم — فيزا الشركة':'Yes — Company Visa')}),
+            React.createElement(Field,{label:t('contractStart'),value:e.contractStart||'—'}),
+            React.createElement(Field,{label:t('contractEnd'),value:e.contractEnd||'—'})
+          )
+        ),
+        React.createElement(Card,{title:t('docExpiry')},
+          React.createElement('div',{className:'grid grid-cols-2 gap-2'},
+            React.createElement(Field,{label:t('iqamaExpiry'),value:React.createElement(Badge,{tone:iq.cls==='badge-red'?'red':iq.cls==='badge-amber'?'amber':'green'},iq.label)}),
+            React.createElement(Field,{label:t('passportExpiry'),value:React.createElement(Badge,{tone:pp.cls==='badge-red'?'red':pp.cls==='badge-amber'?'amber':'green'},pp.label)}),
+            React.createElement(Field,{label:t('insurance'),value:React.createElement(Badge,{tone:ins.cls==='badge-red'?'red':ins.cls==='badge-amber'?'amber':'green'},ins.label)}),
+            React.createElement(Field,{label:t('drivingLic'),value:React.createElement(Badge,{tone:dl.cls==='badge-red'?'red':dl.cls==='badge-amber'?'amber':'green'},dl.label)})
+          )
+        )
+      )
+    ),
+    React.createElement(Card,{title:t('salaryBreakdown')},
+      React.createElement('div',{className:'flex justify-between items-center py-1 border-b border-gray-200 text-xs'},React.createElement('span',{className:'text-gray-500'},t('basic')),React.createElement('span',null,`SAR ${fmtSar(pay.basic)}`)),
+      React.createElement('div',{className:'flex justify-between items-center py-1 border-b border-gray-200 text-xs'},React.createElement('span',{className:'text-gray-500'},t('allowances')),React.createElement('span',{style:{color:'#3B6D11'}},`+ SAR ${fmtSar(pay.allow)}`)),
+      React.createElement('div',{className:'flex justify-between items-center py-1 border-b border-gray-200 text-xs'},React.createElement('span',{className:'text-gray-500'},t('ot')),React.createElement('span',{style:{color:'#854F0B'}},`+ SAR ${pay.ot}`)),
+      React.createElement('div',{className:'flex justify-between items-center py-1 border-b border-gray-200 text-xs'},React.createElement('span',{className:'text-gray-500'},t('deductions')),React.createElement('span',{style:{color:'#A32D2D'}},`− SAR ${pay.deduct}`)),
+      React.createElement('div',{className:'h-px bg-gray-200 my-2'}),
+      React.createElement('div',{className:'flex justify-between items-center py-1 text-sm font-bold',style:{color:'#185FA5'}},React.createElement('span',null,t('netSalary')),React.createElement('span',null,`SAR ${fmtSar(pay.net)}`))
+    ),
+    lvs.length>0&&React.createElement(Card,{title:t('leaveHistory')},
+      React.createElement('div',{className:'overflow-x-auto tanoor-scroll'},
+        React.createElement('table',{className:'w-full text-[11px]'},
+          React.createElement('thead',null,React.createElement('tr',{className:'bg-gray-100 text-gray-500'},[t('type'),t('start'),t('end'),t('days'),t('balance'),t('status')].map((h,i)=>React.createElement('th',{key:i,className:'text-start font-medium px-2 py-1.5 border-b border-gray-200'},h)))),
+          React.createElement('tbody',null,lvs.map(l=>React.createElement('tr',{key:l.id,className:'hover:bg-gray-50'},
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:'blue'},lang==='ar'?l.typeAr||l.type:l.type)),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},l.start),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},l.end),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},l.days),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:l.balance<5?'red':'green'},l.balance+'d')),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:l.status==='Approved'?'green':l.status==='Pending'?'amber':'red'},lang==='ar'?l.statusAr||l.status:l.status))
+          )))
+        )
+      )
+    ),
+    kp&&React.createElement(Card,{title:t('kpiPerformance')},
+      React.createElement('div',{className:'text-[11px] text-gray-500 mb-1.5'},lang==='ar'?kp.kpiAr||kp.kpi:kp.kpi,' — ',t('target'),': ',kp.target,' / ',t('actual'),': ',kp.actual),
+      React.createElement('div',{className:'flex items-center gap-2'},
+        React.createElement('div',{className:'flex-1 rounded-full bg-gray-100 overflow-hidden',style:{height:6}},
+          React.createElement('div',{className:'h-full rounded-full',style:{width:Math.min(kp.pct,100)+'%',background:kp.pct>=90?'#639922':kp.pct>=70?'#EF9F27':'#E24B4A'}})
+        ),
+        React.createElement('span',{className:'text-xs font-bold',style:{color:kp.pct>=90?'#3B6D11':kp.pct>=70?'#854F0B':'#A32D2D'}},kp.pct,'%')
+      )
+    ),
+    /* Credentials */
+    React.createElement(Card,{title:t('systemCredentials')},
+      React.createElement('div',{className:'grid grid-cols-1 sm:grid-cols-2 gap-2.5'},
+        [{key:'absher',label:'Absher'},{key:'modon',label:'MODON'},{key:'qiwa',label:'Qiwa'},{key:'mudad',label:'Mudad'}].map(sys=>{
+          const cr=e.credentials||{};
+          const idKey=sys.key+'Id',passKey=sys.key+'Pass';
+          return React.createElement('div',{key:sys.key,className:'rounded-lg border border-gray-200 bg-gray-50 p-2.5'},
+            React.createElement('div',{className:'text-[10px] font-bold mb-1.5 uppercase tracking-wide',style:{color:'#185FA5'}},sys.label),
+            React.createElement('div',{className:'space-y-1.5'},
+              React.createElement('div',{className:'flex items-center gap-1.5'},React.createElement('span',{className:'text-[10px] text-gray-500 w-14 flex-shrink-0'},t('id')),React.createElement('span',{className:'text-[11px] font-mono flex-1 bg-white border border-gray-200 rounded px-2 py-0.5 min-h-[22px]'},cr[idKey]||'—')),
+              React.createElement('div',{className:'flex items-center gap-1.5'},React.createElement('span',{className:'text-[10px] text-gray-500 w-14 flex-shrink-0'},t('password')),React.createElement('span',{className:'text-[11px] font-mono flex-1 bg-white border border-gray-200 rounded px-2 py-0.5 min-h-[22px]'},cr[passKey]||'—'))
+            )
+          );
+        })
+      )
+    )
+  );
+}
+
+/* ══════════════ OTHER PAGES ══════════════ */
+function AttendancePage({DB,setSelEmp,lang}){
+  const rows=DB.attendance;
+  return React.createElement(Card,{title:t('attendanceLog')},
+    React.createElement('div',{className:'overflow-x-auto tanoor-scroll'},
+      React.createElement('table',{className:'w-full text-[11px]'},
+        React.createElement('thead',null,React.createElement('tr',{className:'bg-gray-100 text-gray-500'},[t('date'),t('employee'),t('inTime'),t('outTime'),t('hours'),t('ot'),t('remarks')].map((h,i)=>React.createElement('th',{key:i,className:'text-start font-medium px-2 py-1.5 border-b border-gray-200 whitespace-nowrap'},h)))),
+        React.createElement('tbody',null,rows.map(a=>{
+          const emp=DB.employees.find(e=>e.id===a.employeeId);
+          return React.createElement('tr',{key:a.id,className:'hover:bg-gray-50'},
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200 text-[10px]'},a.date),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement('button',{onClick:()=>setSelEmp(emp),className:'flex items-center gap-1.5 hover:underline cursor-pointer'},React.createElement(Avatar,{emp,size:24}),React.createElement('span',{style:{color:'#185FA5',fontWeight:500}},lang==='ar'?(emp?.nameAr||emp?.name||a.employeeId):(emp?.name||a.employeeId)))),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},a.inTime||'—'),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},a.outTime||'—'),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},a.hours||'—'),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},a.ot>0?'+'+a.ot:'—'),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:a.remarks==='Present'?'green':a.remarks==='Absent'?'red':'amber'},lang==='ar'?a.remarksAr||a.remarks:a.remarks))
+          );
+        }))
+      )
+    )
+  );
+}
+
+function LeavePage({DB,setSelEmp,setLeaveFormOpen,lang,forceUpdate}){
+  const [confirmId,setConfirmId]=useState(null);
+  const rows=DB.leaves;
+  const doDelete=()=>{DB.leaves=DB.leaves.filter(l=>l.id!==confirmId);saveDB(DB);setConfirmId(null);forceUpdate();toast(t('leaveDeleted'));};
+  return React.createElement(React.Fragment,null,
+    React.createElement(Card,{title:t('leaveTracker')},
+      React.createElement('div',{className:'overflow-x-auto tanoor-scroll'},
+        React.createElement('table',{className:'w-full text-[11px]'},
+          React.createElement('thead',null,React.createElement('tr',{className:'bg-gray-100 text-gray-500'},[t('employee'),t('type'),t('start'),t('end'),t('days'),t('balance'),t('status'),''].map((h,i)=>React.createElement('th',{key:i,className:'text-start font-medium px-2 py-1.5 border-b border-gray-200 whitespace-nowrap'},h)))),
+          React.createElement('tbody',null,rows.map(l=>{
+            const emp=DB.employees.find(e=>e.id===l.employeeId);
+            return React.createElement('tr',{key:l.id,className:'hover:bg-gray-50'},
+              React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement('button',{onClick:()=>setSelEmp(emp),className:'flex items-center gap-1.5 hover:underline cursor-pointer'},React.createElement(Avatar,{emp,size:24}),React.createElement('span',{style:{color:'#185FA5',fontWeight:500}},lang==='ar'?(emp?.nameAr||emp?.name||l.employeeId):(emp?.name||l.employeeId)))),
+              React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:'blue'},lang==='ar'?l.typeAr||l.type:l.type)),
+              React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},l.start),
+              React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},l.end),
+              React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},l.days),
+              React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:l.balance<5?'red':'green'},l.balance+'d')),
+              React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:l.status==='Approved'?'green':l.status==='Pending'?'amber':'red'},lang==='ar'?l.statusAr||l.status:l.status)),
+              React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200 text-center'},React.createElement('button',{onClick:()=>setConfirmId(l.id),className:'p-1 rounded hover:bg-red-50 cursor-pointer',style:{color:'#A32D2D'}},'🗑'))
+            );
+          }))
+        )
+      )
+    ),
+    confirmId&&React.createElement(ConfirmBox,{title:t('deleteLeave'),msg:t('confirmDeleteLeave'),onCancel:()=>setConfirmId(null),onConfirm:doDelete,lang})
+  );
+}
+
+function PayrollPage({DB,setSelEmp,lang}){
+  const rows=DB.payroll;const totalNet=rows.reduce((s,p)=>s+p.net,0);const totalOT=rows.reduce((s,p)=>s+p.ot,0);const totalDeduct=rows.reduce((s,p)=>s+p.deduct,0);
+  return React.createElement('div',null,
+    React.createElement('div',{className:'grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3'},
+      React.createElement('div',{className:'rounded-md bg-gray-100 px-4 py-3'},React.createElement('div',{className:'text-[11px] text-gray-500 mb-1'},t('totalPayroll')),React.createElement('div',{className:'text-xl font-bold',style:{color:'#185FA5'}},`SAR ${fmtSar(totalNet)}`)),
+      React.createElement('div',{className:'rounded-md bg-gray-100 px-4 py-3'},React.createElement('div',{className:'text-[11px] text-gray-500 mb-1'},t('totalOT')),React.createElement('div',{className:'text-xl font-bold',style:{color:'#854F0B'}},fmtSar(totalOT))),
+      React.createElement('div',{className:'rounded-md bg-gray-100 px-4 py-3'},React.createElement('div',{className:'text-[11px] text-gray-500 mb-1'},t('deductions')),React.createElement('div',{className:'text-xl font-bold',style:{color:'#A32D2D'}},fmtSar(totalDeduct)))
+    ),
+    React.createElement(Card,{title:t('payrollSheet')+' — '+(lang==='ar'?'يونيو 2025':'June 2025')},
+      React.createElement('div',{className:'overflow-x-auto tanoor-scroll'},
+        React.createElement('table',{className:'w-full text-[11px]'},
+          React.createElement('thead',null,React.createElement('tr',{className:'bg-gray-100 text-gray-500'},[t('employee'),t('basic'),t('allowances'),t('ot'),t('deductions'),t('net')].map((h,i)=>React.createElement('th',{key:i,className:'text-start font-medium px-2 py-1.5 border-b border-gray-200 whitespace-nowrap'},h)))),
+          React.createElement('tbody',null,rows.map(p=>{
+            const emp=DB.employees.find(e=>e.id===p.employeeId);
+            return React.createElement('tr',{key:p.id,className:'hover:bg-gray-50'},
+              React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement('button',{onClick:()=>setSelEmp(emp),className:'flex items-center gap-1.5 hover:underline cursor-pointer'},React.createElement(Avatar,{emp,size:24}),React.createElement('span',{style:{color:'#185FA5',fontWeight:500}},lang==='ar'?(emp?.nameAr||emp?.name||p.employeeId):(emp?.name||p.employeeId)))),
+              React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},fmtSar(p.basic)),
+              React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200',style:{color:'#3B6D11'}},'+'+fmtSar(p.allow)),
+              React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200',style:{color:'#854F0B'}},'+'+p.ot),
+              React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200',style:{color:'#A32D2D'}},'−'+p.deduct),
+              React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200 font-bold',style:{color:'#185FA5'}},fmtSar(p.net))
+            );
+          }))
+        )
+      )
+    )
+  );
+}
+
+function DocumentsPage({DB,setSelEmp,lang}){
+  const rows=DB.documents;const labels={expired:t('expired'),daysleft:t('daysleft'),na:'N/A'};
+  return React.createElement(Card,{title:t('docExpiry')},
+    React.createElement('div',{className:'overflow-x-auto tanoor-scroll'},
+      React.createElement('table',{className:'w-full text-[11px]'},
+        React.createElement('thead',null,React.createElement('tr',{className:'bg-gray-100 text-gray-500'},[t('employee'),t('iqamaExpiry'),t('passportExpiry'),t('insurance'),t('drivingLic'),t('remarks')].map((h,i)=>React.createElement('th',{key:i,className:'text-start font-medium px-2 py-1.5 border-b border-gray-200 whitespace-nowrap'},h)))),
+        React.createElement('tbody',null,rows.map(d=>{
+          const emp=DB.employees.find(e=>e.id===d.employeeId);
+          const iq=docSt(d.iqamaExp,labels),pp=docSt(d.passExp,labels),ins=docSt(d.insExp,labels),dl=docSt(d.dlExp,labels);
+          return React.createElement('tr',{key:d.id,className:'hover:bg-gray-50'},
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement('button',{onClick:()=>setSelEmp(emp),className:'flex items-center gap-1.5 hover:underline cursor-pointer'},React.createElement(Avatar,{emp,size:24}),React.createElement('span',{style:{color:'#185FA5',fontWeight:500}},lang==='ar'?(emp?.nameAr||emp?.name||d.employeeId):(emp?.name||d.employeeId)))),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:iq.cls==='badge-red'?'red':iq.cls==='badge-amber'?'amber':'green'},iq.label)),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:pp.cls==='badge-red'?'red':pp.cls==='badge-amber'?'amber':'green'},pp.label)),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:ins.cls==='badge-red'?'red':ins.cls==='badge-amber'?'amber':'green'},ins.label)),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:dl.cls==='badge-red'?'red':dl.cls==='badge-amber'?'amber':'green'},dl.label)),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200 text-[10px] text-gray-500'},lang==='ar'?d.remarksAr||d.remarks||'—':d.remarks||'—')
+          );
+        }))
+      )
+    )
+  );
+}
+
+function RecruitmentPage({DB,lang}){
+  const rows=DB.recruitment;
+  return React.createElement(Card,{title:t('recruitmentTracker')},
+    React.createElement('div',{className:'overflow-x-auto tanoor-scroll'},
+      React.createElement('table',{className:'w-full text-[11px]'},
+        React.createElement('thead',null,React.createElement('tr',{className:'bg-gray-100 text-gray-500'},[t('position'),t('candidate'),t('mobile'),t('interview'),t('status'),t('joining')].map((h,i)=>React.createElement('th',{key:i,className:'text-start font-medium px-2 py-1.5 border-b border-gray-200 whitespace-nowrap'},h)))),
+        React.createElement('tbody',null,rows.map(r=>React.createElement('tr',{key:r.id,className:'hover:bg-gray-50'},
+          React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:'blue'},lang==='ar'?r.positionAr||r.position:r.position)),
+          React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement('div',{className:'flex items-center gap-1.5'},React.createElement('div',{className:'w-6 h-6 rounded-full badge-blue flex items-center justify-center text-[9px] font-bold'},initials(r.candidate)),r.candidate)),
+          React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200 text-[10px]'},r.mobile),
+          React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200 text-[10px]'},r.interview||'—'),
+          React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:r.status==='Shortlisted'?'blue':r.status==='Hired'?'green':r.status==='Interviewed'?'amber':'gray'},lang==='ar'?r.statusAr||r.status:r.status)),
+          React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200 text-[10px]'},r.joining||'—')
+        )))
+      )
+    )
+  );
+}
+
+function KpiPage({DB,setSelEmp,lang}){
+  const rows=DB.kpi;
+  return React.createElement(Card,{title:t('kpiTracker')},
+    React.createElement('div',{className:'overflow-x-auto tanoor-scroll'},
+      React.createElement('table',{className:'w-full text-[11px]'},
+        React.createElement('thead',null,React.createElement('tr',{className:'bg-gray-100 text-gray-500'},[t('dept'),t('employee'),'KPI',t('target'),t('actual'),t('achievement')].map((h,i)=>React.createElement('th',{key:i,className:'text-start font-medium px-2 py-1.5 border-b border-gray-200 whitespace-nowrap'},h)))),
+        React.createElement('tbody',null,rows.map(k=>{
+          const emp=DB.employees.find(e=>e.id===k.employeeId);
+          return React.createElement('tr',{key:k.id,className:'hover:bg-gray-50'},
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement(Badge,{tone:'blue'},lang==='ar'?k.deptAr||k.dept:k.dept)),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement('button',{onClick:()=>setSelEmp(emp),className:'flex items-center gap-1.5 hover:underline cursor-pointer'},React.createElement(Avatar,{emp,size:24}),React.createElement('span',{style:{color:'#185FA5',fontWeight:500}},lang==='ar'?(emp?.nameAr||emp?.name||k.employeeId):(emp?.name||k.employeeId)))),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},lang==='ar'?k.kpiAr||k.kpi:k.kpi),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},k.target),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},k.actual),
+            React.createElement('td',{className:'px-2 py-1.5 border-b border-gray-200'},React.createElement('div',{className:'flex items-center gap-2'},React.createElement('div',{className:'flex-1 min-w-[40px] rounded-full bg-gray-100 overflow-hidden',style:{height:4}},React.createElement('div',{className:'h-full rounded-full',style:{width:Math.min(k.pct,100)+'%',background:k.pct>=90?'#639922':k.pct>=70?'#EF9F27':'#E24B4A'}})),React.createElement('span',{className:'text-[10px] font-bold',style:{color:k.pct>=90?'#3B6D11':k.pct>=70?'#854F0B':'#A32D2D'}},k.pct,'%')))
+          );
+        }))
+      )
+    )
+  );
+}
+
+/* ══════════════ FORM MODALS ══════════════ */
+function EmployeeFormModal({editingId,DB,lang,setFormOpen,setEditingId,forceUpdate}){
+  const isEdit=!!editingId;
+  const e=isEdit?DB.employees.find(x=>x.id===editingId):null;
+  const [form,setForm]=useState({
+    id:e?.id||`EMP${String(Date.now()).slice(-4)}`,name:e?.name||'',nameAr:e?.nameAr||'',nat:e?.nat||'',dob:e?.dob||'',
+    gender:e?.gender||'Male',marital:e?.marital||'Single',mobile:e?.mobile||'',email:e?.email||'',emergency:e?.emergency||'',address:e?.address||'',
+    iqama:e?.iqama||'',passport:e?.passport||'',sponsor:e?.sponsor||'Tanoor Al Jazeera',iban:e?.iban||'',companyVisa:e?.companyVisa||'Yes',
+    title:e?.title||'',dept:e?.dept||'Production',contractStart:e?.contractStart||'',contractEnd:e?.contractEnd||'',
+    joined:e?.joined||'',vacBalance:e?.vacBalance||21,basic:e?.basic||'',allow:e?.allow||'',status:e?.status||'Active'
+  });
+  const [errors,setErrors]=useState({});
+  const ar=lang==='ar';
+
+  const validate=()=>{
+    const er={};
+    if(!form.name)er.name=t('errRequired');
+    if(!form.nat)er.nat=t('errRequired');
+    if(!IQAMA_RE.test(form.iqama))er.iqama=t('errIqama');
+    if(!MOBILE_RE.test(form.mobile))er.mobile=t('errMobile');
+    if(!EMAIL_RE.test(form.email))er.email=t('errEmail');
+    if(!form.dob)er.dob=t('errRequired');else if(new Date(form.dob)>new Date())er.dob=t('errDobFuture');
+    if(!form.title)er.title=t('errRequired');
+    if(!form.joined)er.joined=t('errRequired');
+    if(!form.basic||Number(form.basic)<100)er.basic=t('errBasic');
+    if(form.iban&&!isValidIban(form.iban))er.iban=t('errIban');
+    if(form.contractStart&&form.contractEnd&&new Date(form.contractEnd)<=new Date(form.contractStart))er.contractEnd=t('errDateOrder');
+    if(!isEdit&&DB.employees.some(x=>x.id===form.id))er.id=t('errDupId');
+    setErrors(er);return Object.keys(er).length===0;
+  };
+
+  const save=()=>{
+    if(!validate()){toast(t('validationFailed'),true);return;}
+    if(isEdit){
+      const idx=DB.employees.findIndex(x=>x.id===editingId);
+      DB.employees[idx]={...DB.employees[idx],...form,iban:normalizeIban(form.iban),basic:Number(form.basic),allow:Number(form.allow),vacBalance:Number(form.vacBalance)};
+      const pay=DB.payroll.find(p=>p.employeeId===editingId);
+      if(pay){pay.basic=Number(form.basic);pay.allow=Number(form.allow);pay.net=Number(form.basic)+Number(form.allow)+pay.ot-pay.deduct;}
+      toast(t('empUpdated'));
+    }else{
+      const newEmp={...form,iban:normalizeIban(form.iban)||null,basic:Number(form.basic),allow:Number(form.allow),vacBalance:Number(form.vacBalance),photo:null,iqamaPhoto:null,passportPhoto:null,credentials:{absherId:'',absherPass:'',modonId:'',modonPass:'',qiwaId:'',qiwaPass:'',mudadId:'',mudadPass:''}};
+      DB.employees.push(newEmp);
+      DB.payroll.push({id:'p'+Date.now(),employeeId:form.id,month:'June 2025',monthAr:'يونيو 2025',basic:Number(form.basic),allow:Number(form.allow),ot:0,deduct:0,net:Number(form.basic)+Number(form.allow)});
+      DB.documents.push({id:'d'+Date.now(),employeeId:form.id,iqamaExp:null,passExp:null,insExp:null,dlExp:null,remarks:'',remarksAr:''});
+      toast(t('empSaved'));
+    }
+    saveDB(DB);setFormOpen(false);setEditingId(null);forceUpdate();
+  };
+
+  const FF=({label,req,err,children,hint})=>React.createElement('div',{className:'flex flex-col gap-1'},
+    React.createElement('label',{className:`text-[10px] font-medium ${err?'text-red-700':'text-gray-500'}`},label,req&&React.createElement('span',{style:{color:'#A32D2D'}},'*')),
+    children,
+    err?React.createElement('span',{className:'text-[10px]',style:{color:'#A32D2D'}},'⚠ ',err):hint?React.createElement('span',{className:'text-[10px] text-gray-500'},hint):null
+  );
+  const inp=(key,extra)=>React.createElement('input',{value:form[key],onChange:e=>{setForm({...form,[key]:e.target.value});const n={...errors};delete n[key];setErrors(n);},className:`h-8 text-xs px-2 border rounded-md bg-white ${errors[key]?'err':'border-gray-300'}`,...extra});
+
+  return React.createElement(Modal,{title:isEdit?t('editEmployee'):t('addEmployee'),onClose:()=>{setFormOpen(false);setEditingId(null);},onSave:save,saveLabel:isEdit?t('saveChanges'):t('save')},
+    Object.keys(errors).length>0&&React.createElement('div',{className:'rounded-md p-2.5 mb-3 text-[11px] text-white',style:{background:'#A32D2D',border:'1px solid #7f2222'}},
+      React.createElement('div',{className:'font-bold mb-1'},'⚠ ',t('validationFailed')),
+      React.createElement('ul',{className:'list-disc ps-5 text-[10px] space-y-0.5'},Object.values(errors).filter((v,i,a)=>a.indexOf(v)===i).map((m,i)=>React.createElement('li',{key:i},m)))
+    ),
+    React.createElement('div',{className:'mb-3'},React.createElement('div',{className:'text-[11px] font-medium mb-2 pb-1 border-b border-gray-200',style:{color:'#185FA5'}},'📝 ',t('basicInfo')),
+      React.createElement('div',{className:'grid grid-cols-2 gap-2'},
+        React.createElement(FF,{label:t('id'),req:true,err:errors.id},inp('id',{disabled:isEdit})),
+        React.createElement(FF,{label:t('fullName'),req:true,err:errors.name},inp('name',{placeholder:'Name in English'})),
+        React.createElement(FF,{label:t('arabicName')},inp('nameAr',{placeholder:'الاسم بالعربي',dir:'rtl'})),
+        React.createElement(FF,{label:t('nationality'),req:true,err:errors.nat},inp('nat')),
+        React.createElement(FF,{label:t('dob'),req:true,err:errors.dob},inp('dob',{type:'date'})),
+        React.createElement(FF,{label:t('gender'),req:true},React.createElement('select',{value:form.gender,onChange:e=>setForm({...form,gender:e.target.value}),className:'h-8 text-xs px-2 border border-gray-300 rounded-md bg-white'},React.createElement('option',{value:'Male'},t('male')),React.createElement('option',{value:'Female'},t('female')))),
+        React.createElement(FF,{label:t('marital'),req:true},React.createElement('select',{value:form.marital,onChange:e=>setForm({...form,marital:e.target.value}),className:'h-8 text-xs px-2 border border-gray-300 rounded-md bg-white'},React.createElement('option',{value:'Single'},t('single')),React.createElement('option',{value:'Married'},t('married')),React.createElement('option',{value:'Divorced'},t('divorced')))),
+        React.createElement(FF,{label:t('mobile'),req:true,err:errors.mobile,hint:ar?'10 أرقام تبدأ بـ 05':'10 digits starting with 05'},inp('mobile',{placeholder:'05XXXXXXXX'})),
+        React.createElement(FF,{label:'Email',req:true,err:errors.email},inp('email',{type:'email',placeholder:'name@company.sa'})),
+        React.createElement(FF,{label:t('emgContact')},inp('emergency',{placeholder:'05XXXXXXXX'})),
+        React.createElement('div',{className:'col-span-2'},React.createElement(FF,{label:t('address')},inp('address')))
+      )
+    ),
+    React.createElement('div',{className:'mb-3'},React.createElement('div',{className:'text-[11px] font-medium mb-2 pb-1 border-b border-gray-200',style:{color:'#185FA5'}},'📄 ',t('documentInfo')),
+      React.createElement('div',{className:'grid grid-cols-2 gap-2'},
+        React.createElement(FF,{label:t('iqamaNo'),req:true,err:errors.iqama,hint:ar?'10 أرقام بالضبط':'Exactly 10 digits'},inp('iqama',{placeholder:'2XXXXXXXXX',className:'font-mono'})),
+        React.createElement(FF,{label:'Passport No'},inp('passport',{placeholder:'A12345678',className:'font-mono'})),
+        React.createElement(FF,{label:t('sponsor')},inp('sponsor')),
+        React.createElement(FF,{label:t('iban'),err:errors.iban,hint:ar?'SA + 22 رقم':'SA followed by 22 digits'},inp('iban',{placeholder:'SA04 6000 0000 0000 0000 0000',className:'font-mono'})),
+        React.createElement(FF,{label:t('companyVisa'),hint:ar?'هل الموظف على فيزا الشركة؟':'On company visa?'},React.createElement('select',{value:form.companyVisa,onChange:e=>setForm({...form,companyVisa:e.target.value}),className:'h-8 text-xs px-2 border border-gray-300 rounded-md bg-white'},React.createElement('option',{value:'Yes'},ar?'نعم — على فيزا الشركة':'Yes — Company Visa'),React.createElement('option',{value:'No'},ar?'لا — فيزا خارجية':'No — External Visa')))
+      )
+    ),
+    React.createElement('div',null,React.createElement('div',{className:'text-[11px] font-medium mb-2 pb-1 border-b border-gray-200',style:{color:'#185FA5'}},'💼 ',t('employment')),
+      React.createElement('div',{className:'grid grid-cols-2 gap-2'},
+        React.createElement(FF,{label:t('jobTitle'),req:true,err:errors.title},inp('title')),
+        React.createElement(FF,{label:t('dept'),req:true},React.createElement('select',{value:form.dept,onChange:e=>setForm({...form,dept:e.target.value}),className:'h-8 text-xs px-2 border border-gray-300 rounded-md bg-white'},['Production','Quality','Admin','Logistics'].map(d=>React.createElement('option',{key:d,value:d},ar?DEPTS_AR[d]:d)))),
+        React.createElement(FF,{label:t('contractStart')},inp('contractStart',{type:'date'})),
+        React.createElement(FF,{label:t('contractEnd'),err:errors.contractEnd},inp('contractEnd',{type:'date'})),
+        React.createElement(FF,{label:t('joined'),req:true,err:errors.joined},inp('joined',{type:'date'})),
+        React.createElement(FF,{label:t('vacBalance')},inp('vacBalance',{type:'number'})),
+        React.createElement(FF,{label:t('basicSar'),req:true,err:errors.basic},inp('basic',{type:'number'})),
+        React.createElement(FF,{label:t('allowances')+' SAR'},inp('allow',{type:'number'})),
+        isEdit&&React.createElement(FF,{label:t('status')},React.createElement('select',{value:form.status,onChange:e=>setForm({...form,status:e.target.value}),className:'h-8 text-xs px-2 border border-gray-300 rounded-md bg-white'},React.createElement('option',{value:'Active'},t('active')),React.createElement('option',{value:'Inactive'},t('inactive'))))
+      )
+    )
+  );
+}
+
+function LeaveFormModal({DB,lang,setLeaveFormOpen,forceUpdate}){
+  const [form,setForm]=useState({employeeId:'',type:'Annual',start:'',end:'',balance:'21',status:'Pending'});
+  const [errors,setErrors]=useState({});
+  const ar=lang==='ar';
+  const days=form.start&&form.end?Math.max(0,Math.round((new Date(form.end)-new Date(form.start))/864e5)+1):0;
+  const save=()=>{
+    const er={};
+    if(!form.employeeId)er.employeeId=t('errLeaveEmp');
+    if(!form.start)er.start=t('errRequired');
+    if(!form.end)er.end=t('errRequired');
+    if(form.start&&form.end&&new Date(form.end)<new Date(form.start))er.end=t('errDateOrder');
+    setErrors(er);if(Object.keys(er).length){toast(t('validationFailed'),true);return;}
+    const typeMap={Annual:'سنوية',Sick:'مرضية',Emergency:'طارئة',Unpaid:'بدون راتب',Hajj:'حج'};
+    const statusMap={Approved:'موافق عليها',Pending:'قيد الانتظار',Rejected:'مرفوضة'};
+    DB.leaves.push({id:'l'+Date.now(),employeeId:form.employeeId,type:form.type,typeAr:typeMap[form.type],start:form.start,end:form.end,days,balance:Number(form.balance),status:form.status,statusAr:statusMap[form.status]});
+    saveDB(DB);setLeaveFormOpen(false);forceUpdate();toast(t('leaveSaved'));
+  };
+  return React.createElement(Modal,{title:t('addLeave'),onClose:()=>setLeaveFormOpen(false),onSave:save,saveLabel:t('save')},
+    React.createElement('div',{className:'mb-3'},
+      React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('employee'),' *'),
+      React.createElement('select',{value:form.employeeId,onChange:e=>{setForm({...form,employeeId:e.target.value});const emp=DB.employees.find(x=>x.id===e.target.value);if(emp)setForm(f=>({...f,balance:String(emp.vacBalance)}));},className:`h-9 text-xs px-2 border rounded-md bg-white w-full ${errors.employeeId?'err':'border-gray-300'}`},
+        React.createElement('option',{value:''},t('selectEmployee')),
+        DB.employees.map(e=>React.createElement('option',{key:e.id,value:e.id},e.id,' — ',empName(e)))
+      ),
+      errors.employeeId&&React.createElement('span',{className:'text-[10px]',style:{color:'#A32D2D'}},'⚠ ',errors.employeeId)
+    ),
+    React.createElement('div',{className:'grid grid-cols-2 gap-2 mb-3'},
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('leaveType'),' *'),React.createElement('select',{value:form.type,onChange:e=>setForm({...form,type:e.target.value}),className:'h-9 text-xs px-2 border border-gray-300 rounded-md bg-white w-full'},[{v:'Annual',a:'سنوية'},{v:'Sick',a:'مرضية'},{v:'Emergency',a:'طارئة'},{v:'Unpaid',a:'بدون راتب'},{v:'Hajj',a:'حج'}].map(ty=>React.createElement('option',{key:ty.v,value:ty.v},ar?ty.a:ty.v)))),
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('leaveStatus')),React.createElement('select',{value:form.status,onChange:e=>setForm({...form,status:e.target.value}),className:'h-9 text-xs px-2 border border-gray-300 rounded-md bg-white w-full'},[{v:'Pending',a:'قيد الانتظار'},{v:'Approved',a:'موافق عليها'},{v:'Rejected',a:'مرفوضة'}].map(st=>React.createElement('option',{key:st.v,value:st.v},ar?st.a:st.v))))
+    ),
+    React.createElement('div',{className:'grid grid-cols-2 gap-2 mb-3'},
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('start'),' *'),React.createElement('input',{type:'date',value:form.start,onChange:e=>setForm({...form,start:e.target.value}),className:`h-9 text-xs px-2 border rounded-md bg-white w-full ${errors.start?'err':'border-gray-300'}`}),errors.start&&React.createElement('span',{className:'text-[10px]',style:{color:'#A32D2D'}},'⚠ ',errors.start)),
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('end'),' *'),React.createElement('input',{type:'date',value:form.end,onChange:e=>setForm({...form,end:e.target.value}),className:`h-9 text-xs px-2 border rounded-md bg-white w-full ${errors.end?'err':'border-gray-300'}`}),errors.end&&React.createElement('span',{className:'text-[10px]',style:{color:'#A32D2D'}},'⚠ ',errors.end))
+    ),
+    React.createElement('div',{className:'grid grid-cols-2 gap-2'},
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('days')),React.createElement('div',{className:'h-9 px-3 flex items-center rounded-md border border-gray-200 bg-gray-50 text-xs font-bold',style:{color:'#185FA5'}},days>0?days:'—')),
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('balance')),React.createElement('input',{type:'number',value:form.balance,onChange:e=>setForm({...form,balance:e.target.value}),className:'h-9 text-xs px-2 border border-gray-300 rounded-md bg-white w-full'}))
+    )
+  );
+}
+
+function AttendanceFormModal({DB,lang,setAttFormOpen,forceUpdate}){
+  const [form,setForm]=useState({employeeId:'',date:'',inTime:'',outTime:'',hours:'',ot:'0',remarks:'Present'});
+  const [errors,setErrors]=useState({});
+  const save=()=>{
+    const er={};
+    if(!form.employeeId)er.employeeId=t('errLeaveEmp');
+    if(!form.date)er.date=t('errRequired');
+    setErrors(er);if(Object.keys(er).length){toast(t('validationFailed'),true);return;}
+    const remarksMap={Present:'حاضر',Absent:'غائب',Overtime:'وقت إضافي',Leave:'إجازة'};
+    DB.attendance.push({id:'a'+Date.now(),employeeId:form.employeeId,date:form.date,inTime:form.inTime||'',outTime:form.outTime||'',hours:Number(form.hours)||0,ot:Number(form.ot)||0,remarks:form.remarks,remarksAr:remarksMap[form.remarks]||form.remarks});
+    saveDB(DB);setAttFormOpen(false);forceUpdate();toast(lang==='ar'?'تم حفظ سجل الحضور بنجاح!':'Attendance saved!');
+  };
+  return React.createElement(Modal,{title:lang==='ar'?'إضافة حضور':'Add Attendance',onClose:()=>setAttFormOpen(false),onSave:save,saveLabel:t('save')},
+    React.createElement('div',{className:'mb-3'},
+      React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('employee'),' *'),
+      React.createElement('select',{value:form.employeeId,onChange:e=>setForm({...form,employeeId:e.target.value}),className:`h-9 text-xs px-2 border rounded-md bg-white w-full ${errors.employeeId?'err':'border-gray-300'}`},React.createElement('option',{value:''},t('selectEmployee')),DB.employees.map(e=>React.createElement('option',{key:e.id,value:e.id},e.id,' — ',empName(e))))
+    ),
+    React.createElement('div',{className:'mb-3'},React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('date'),' *'),React.createElement('input',{type:'date',value:form.date,onChange:e=>setForm({...form,date:e.target.value}),className:`h-9 text-xs px-2 border rounded-md bg-white w-full ${errors.date?'err':'border-gray-300'}`})),
+    React.createElement('div',{className:'grid grid-cols-2 gap-2 mb-3'},
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('inTime')),React.createElement('input',{type:'text',placeholder:'08:00',value:form.inTime,onChange:e=>setForm({...form,inTime:e.target.value}),className:'h-9 text-xs px-2 border border-gray-300 rounded-md bg-white w-full'})),
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('outTime')),React.createElement('input',{type:'text',placeholder:'17:00',value:form.outTime,onChange:e=>setForm({...form,outTime:e.target.value}),className:'h-9 text-xs px-2 border border-gray-300 rounded-md bg-white w-full'}))
+    ),
+    React.createElement('div',{className:'grid grid-cols-2 gap-2 mb-3'},
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('hours')),React.createElement('input',{type:'number',step:'0.01',value:form.hours,onChange:e=>setForm({...form,hours:e.target.value}),placeholder:'0',className:'h-9 text-xs px-2 border border-gray-300 rounded-md bg-white w-full'})),
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('ot')),React.createElement('input',{type:'number',step:'0.01',value:form.ot,onChange:e=>setForm({...form,ot:e.target.value}),className:'h-9 text-xs px-2 border border-gray-300 rounded-md bg-white w-full'}))
+    ),
+    React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('remarks')),React.createElement('select',{value:form.remarks,onChange:e=>setForm({...form,remarks:e.target.value}),className:'h-9 text-xs px-2 border border-gray-300 rounded-md bg-white w-full'},[{v:'Present',a:'حاضر'},{v:'Absent',a:'غائب'},{v:'Overtime',a:'وقت إضافي'},{v:'Leave',a:'إجازة'}].map(rm=>React.createElement('option',{key:rm.v,value:rm.v},lang==='ar'?rm.a:rm.v))))
+  );
+}
+
+function RecruitmentFormModal({DB,lang,setRecFormOpen,forceUpdate}){
+  const [form,setForm]=useState({position:'',candidate:'',mobile:'',interview:'',status:'Shortlisted',joining:''});
+  const [errors,setErrors]=useState({});
+  const save=()=>{
+    const er={};
+    if(!form.position)er.position=t('errRequired');
+    if(!form.candidate)er.candidate=t('errRequired');
+    if(!MOBILE_RE.test(form.mobile))er.mobile=t('errMobile');
+    setErrors(er);if(Object.keys(er).length){toast(t('validationFailed'),true);return;}
+    const statusMap={Shortlisted:'مختار',Interviewed:'تمت المقابلة',Hired:'تم التوظيف',Rejected:'مرفوض'};
+    DB.recruitment.push({id:'r'+Date.now(),position:form.position,positionAr:null,candidate:form.candidate,mobile:form.mobile,interview:form.interview||null,status:form.status,statusAr:statusMap[form.status],joining:form.joining||null});
+    saveDB(DB);setRecFormOpen(false);forceUpdate();toast(lang==='ar'?'تم حفظ المرشح بنجاح!':'Candidate saved!');
+  };
+  return React.createElement(Modal,{title:lang==='ar'?'إضافة مرشح':'Add Candidate',onClose:()=>setRecFormOpen(false),onSave:save,saveLabel:t('save')},
+    React.createElement('div',{className:'grid grid-cols-2 gap-2 mb-3'},
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('position'),' *'),React.createElement('input',{value:form.position,onChange:e=>setForm({...form,position:e.target.value}),placeholder:'e.g. Baker',className:`h-9 text-xs px-2 border rounded-md bg-white w-full ${errors.position?'err':'border-gray-300'}`})),
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('candidate'),' *'),React.createElement('input',{value:form.candidate,onChange:e=>setForm({...form,candidate:e.target.value}),placeholder:'Candidate name',className:`h-9 text-xs px-2 border rounded-md bg-white w-full ${errors.candidate?'err':'border-gray-300'}`})),
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('mobile'),' *'),React.createElement('input',{value:form.mobile,onChange:e=>setForm({...form,mobile:e.target.value}),placeholder:'05XXXXXXXX',maxLength:10,className:`h-9 text-xs px-2 border rounded-md bg-white w-full ${errors.mobile?'err':'border-gray-300'}`})),
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('interview')),React.createElement('input',{type:'date',value:form.interview,onChange:e=>setForm({...form,interview:e.target.value}),className:'h-9 text-xs px-2 border border-gray-300 rounded-md bg-white w-full'})),
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('leaveStatus')),React.createElement('select',{value:form.status,onChange:e=>setForm({...form,status:e.target.value}),className:'h-9 text-xs px-2 border border-gray-300 rounded-md bg-white w-full'},[{v:'Shortlisted',a:'مرشح مبدئي'},{v:'Interviewed',a:'تمت المقابلة'},{v:'Hired',a:'تم التعيين'},{v:'Rejected',a:'مرفوض'}].map(st=>React.createElement('option',{key:st.v,value:st.v},lang==='ar'?st.a:st.v)))),
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('joining')),React.createElement('input',{type:'date',value:form.joining,onChange:e=>setForm({...form,joining:e.target.value}),className:'h-9 text-xs px-2 border border-gray-300 rounded-md bg-white w-full'}))
+    )
+  );
+}
+
+function KpiFormModal({DB,lang,setKpiFormOpen,forceUpdate}){
+  const [form,setForm]=useState({employeeId:'',kpi:'',target:'',actual:'',pct:''});
+  const [errors,setErrors]=useState({});
+  const autoPct=form.target&&form.actual?Math.round((Number(form.actual)/Number(form.target))*10000)/100:null;
+  const save=()=>{
+    const er={};
+    if(!form.employeeId)er.employeeId=t('errLeaveEmp');
+    if(!form.kpi)er.kpi=t('errRequired');
+    if(!form.target)er.target=t('errRequired');
+    if(!form.actual)er.actual=t('errRequired');
+    setErrors(er);if(Object.keys(er).length){toast(t('validationFailed'),true);return;}
+    const emp=DB.employees.find(e=>e.id===form.employeeId);
+    DB.kpi.push({id:'k'+Date.now(),employeeId:form.employeeId,dept:emp.dept,deptAr:DEPTS_AR[emp.dept],kpi:form.kpi,kpiAr:null,target:Number(form.target),actual:Number(form.actual),pct:Number(form.pct)||(autoPct||0)});
+    saveDB(DB);setKpiFormOpen(false);forceUpdate();toast(lang==='ar'?'تم حفظ المؤشر بنجاح!':'KPI saved!');
+  };
+  return React.createElement(Modal,{title:lang==='ar'?'إضافة مؤشر':'Add KPI',onClose:()=>setKpiFormOpen(false),onSave:save,saveLabel:t('save')},
+    React.createElement('div',{className:'mb-3'},
+      React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('employee'),' *'),
+      React.createElement('select',{value:form.employeeId,onChange:e=>setForm({...form,employeeId:e.target.value}),className:`h-9 text-xs px-2 border rounded-md bg-white w-full ${errors.employeeId?'err':'border-gray-300'}`},React.createElement('option',{value:''},t('selectEmployee')),DB.employees.map(e=>React.createElement('option',{key:e.id,value:e.id},e.id,' — ',empName(e))))
+    ),
+    React.createElement('div',{className:'mb-3'},React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},lang==='ar'?'اسم مؤشر الأداء':'KPI Name',' *'),React.createElement('input',{value:form.kpi,onChange:e=>setForm({...form,kpi:e.target.value}),placeholder:'e.g. Output Rate',className:`h-9 text-xs px-2 border rounded-md bg-white w-full ${errors.kpi?'err':'border-gray-300'}`})),
+    React.createElement('div',{className:'grid grid-cols-2 gap-2 mb-3'},
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('target'),' *'),React.createElement('input',{type:'number',step:'0.01',value:form.target,onChange:e=>setForm({...form,target:e.target.value}),placeholder:'100',className:`h-9 text-xs px-2 border rounded-md bg-white w-full ${errors.target?'err':'border-gray-300'}`})),
+      React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('actual'),' *'),React.createElement('input',{type:'number',step:'0.01',value:form.actual,onChange:e=>setForm({...form,actual:e.target.value}),placeholder:'95',className:`h-9 text-xs px-2 border rounded-md bg-white w-full ${errors.actual?'err':'border-gray-300'}`}))
+    ),
+    React.createElement('div',null,React.createElement('label',{className:'text-[10px] text-gray-500 font-medium block mb-1'},t('achievement'),' %'),React.createElement('input',{type:'number',step:'0.01',value:form.pct,onChange:e=>setForm({...form,pct:e.target.value}),placeholder:autoPct!=null?String(autoPct):'0',className:'h-9 text-xs px-2 border border-gray-300 rounded-md bg-white w-full'}),React.createElement('span',{className:'text-[9px] text-gray-500'},lang==='ar'?'محسوبة = (الفعلي / الهدف) × 100':'Auto = (Actual / Target) × 100'))
+  );
+}
+
+/* ══════════════ MODAL + CONFIRM ══════════════ */
+function Modal({title,onClose,onSave,saveLabel,children}){
+  return React.createElement('div',{onClick:onClose,style:{position:'fixed',inset:0,background:'#00000099',zIndex:9999,display:'flex',alignItems:'flex-start',justifyContent:'center',padding:'24px 12px',overflowY:'auto'}},
+    React.createElement('div',{onClick:e=>e.stopPropagation(),style:{background:'#fff',borderRadius:10,border:'1px solid #e5e7eb',width:640,maxWidth:'100%',margin:'auto',position:'relative'}},
+      React.createElement('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 14px',borderBottom:'1px solid #e5e7eb',position:'sticky',top:0,background:'#fff',zIndex:1,borderRadius:'10px 10px 0 0'}},
+        React.createElement('h3',{style:{fontSize:14,fontWeight:700}},title),
+        React.createElement('button',{onClick:onClose,style:{cursor:'pointer',border:'none',background:'none',fontSize:18}},'×')
+      ),
+      React.createElement('div',{style:{padding:14}},children),
+      React.createElement('div',{style:{display:'flex',justifyContent:'flex-end',gap:8,padding:'10px 14px',borderTop:'1px solid #e5e7eb',position:'sticky',bottom:0,background:'#fff',borderRadius:'0 0 10px 10px'}},
+        React.createElement('button',{onClick:onClose,style:{padding:'5px 18px',borderRadius:6,border:'1px solid #d1d5db',background:'#f5f6f8',color:'#374151',fontSize:12,cursor:'pointer',fontFamily:'Tajawal'}},t('cancel')),
+        React.createElement('button',{onClick:onSave,style:{padding:'5px 18px',borderRadius:6,border:'1px solid #185FA5',background:'#185FA5',color:'#fff',fontSize:12,cursor:'pointer',fontFamily:'Tajawal',fontWeight:500}},saveLabel)
+      )
+    )
+  );
+}
+
+function ConfirmDialog({id,DB,lang,setConfirmDel,setSelEmp,forceUpdate}){
+  const e=DB.employees.find(x=>x.id===id);const name=e?(lang==='ar'?e.nameAr||e.name:e.name):id;
+  const doDelete=()=>{
+    DB.employees=DB.employees.filter(x=>x.id!==id);
+    DB.attendance=DB.attendance.filter(a=>a.employeeId!==id);
+    DB.leaves=DB.leaves.filter(l=>l.employeeId!==id);
+    DB.payroll=DB.payroll.filter(p=>p.employeeId!==id);
+    DB.documents=DB.documents.filter(d=>d.employeeId!==id);
+    DB.kpi=DB.kpi.filter(k=>k.employeeId!==id);
+    saveDB(DB);setConfirmDel(null);setSelEmp(null);forceUpdate();toast(t('empDeleted'));
+  };
+  return React.createElement(ConfirmBox,{title:t('deleteEmployee'),msg:t('confirmDeleteLeave'),onCancel:()=>setConfirmDel(null),onConfirm:doDelete,lang,name,id});
+}
+
+function ConfirmBox({title,msg,onCancel,onConfirm,lang,name,id}){
+  return React.createElement('div',{onClick:onCancel,style:{position:'fixed',inset:0,background:'#00000099',zIndex:10000,display:'flex',alignItems:'center',justifyContent:'center'}},
+    React.createElement('div',{onClick:e=>e.stopPropagation(),style:{background:'#fff',borderRadius:10,border:'1px solid #e5e7eb',width:340,maxWidth:'90%',padding:24,textAlign:'center',boxShadow:'0 10px 40px rgba(0,0,0,.2)'}},
+      React.createElement('div',{style:{fontSize:36,color:'#A32D2D',marginBottom:10}},'🗑'),
+      React.createElement('h4',{style:{fontSize:14,fontWeight:700,marginBottom:6}},title),
+      React.createElement('p',{style:{fontSize:12,color:'#6b7280',marginBottom:18,lineHeight:1.5}},typeof msg==='function'?msg(name||'',id||''):msg),
+      React.createElement('div',{style:{display:'flex',gap:8,justifyContent:'center'}},
+        React.createElement('button',{onClick:onCancel,style:{padding:'7px 18px',borderRadius:6,border:'1px solid #d1d5db',background:'#f5f6f8',color:'#374151',fontSize:12,cursor:'pointer',fontFamily:'Tajawal',fontWeight:500}},t('cancel')),
+        React.createElement('button',{onClick:onConfirm,style:{padding:'7px 18px',borderRadius:6,border:'1px solid #f5c2c2',background:'#A32D2D',color:'#fff',fontSize:12,cursor:'pointer',fontFamily:'Tajawal',fontWeight:500}},t('delete'))
+      )
+    )
+  );
+}
+
+/* ══════════════ RENDER ══════════════ */
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+<div id="toast" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:8px 18px;border-radius:6px;font-size:12px;z-index:999;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;font-family:'Tajawal',sans-serif"></div>
+<script>
+// toast helper for non-React contexts
+const toastEl=document.getElementById('toast');
+window.toast=function(msg,isErr){
+  toastEl.textContent=msg;
+  toastEl.style.background=isErr?'#A32D2D':'#1a1a1a';
+  toastEl.style.opacity='1';
+  clearTimeout(window._toastT);
+  window._toastT=setTimeout(()=>toastEl.style.opacity='0',3000);
+};
+</script>
+</body>
+</html>
